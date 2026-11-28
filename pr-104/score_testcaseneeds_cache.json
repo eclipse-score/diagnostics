@@ -1290,7 +1290,7 @@
   {
     "name": "simulator_reads_through_gateway",
     "file": "score/opensovd-cda/tests/integration.rs",
-    "line": "562",
+    "line": "578",
     "result": "passed",
     "repo_name": "local_repo",
     "hash": "",
