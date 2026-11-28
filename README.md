@@ -165,12 +165,20 @@ and `opensovd_core`, `classic-diagnostic-adapter` and `mbedtls-rs` are regular
 `bazel_dep`s, so another Bazel module can build them. The example client stays
 visible only to the CDA package.
 
-Bazel only honours `git_override` and patches in the root module. A consumer of
-`score_diagnostics` must therefore repeat the `git_override`s and `patches`
-that this repository declares for these three modules (see
-[MODULE.bazel](MODULE.bazel) and [patches](patches)), and enable
-`--experimental_isolated_extension_usages` in its `.bazelrc`. This can go away
-once the patches are no longer needed (eclipse-opensovd/opensovd-core#247).
+Bazel only honours `git_override` in the root module. A consumer of
+`score_diagnostics` must therefore repeat the `git_override`s that this
+repository declares for these three modules (see [MODULE.bazel](MODULE.bazel)),
+and enable `--experimental_isolated_extension_usages` in its `.bazelrc`.
+
+The overrides pin unmerged upstream commits:
+
+- `classic-diagnostic-adapter`: the head of
+  [CDA PR #779](https://github.com/eclipse-opensovd/classic-diagnostic-adapter/pull/779).
+  It includes the `requirements_docs` export merged in
+  [CDA PR #763](https://github.com/eclipse-opensovd/classic-diagnostic-adapter/pull/763).
+- `opensovd_core`: the head of
+  [OpenSOVD PR #304](https://github.com/eclipse-opensovd/opensovd-core/pull/304),
+  based on `feat/score-integration`.
 
 All Linux targets, including the OpenSOVD gateway, CDA and example client, use
 the `score_diag_x86_64_linux` configuration. Host build tools and target code
@@ -179,7 +187,7 @@ use the same hermetic toolchains:
 | Component | Toolchain | Version |
 |-----------|-----------|---------|
 | **C/C++** | GCC (hermetic) | 12.2.0 |
-| **Rust** | Ferrocene | Pinned by `score_toolchains_rust` 0.9.1 |
+| **Rust** | Ferrocene | Pinned by `score_toolchains_rust` 0.10.1 |
 
 `rules_foreign_cc` 0.17.0 uses pkgconf for native dependency builds with the
 hermetic GCC toolchain. Auto-detected system C/C++ toolchains are disabled.
@@ -228,11 +236,3 @@ target enables the `ecu_simulator` Rust feature.
 Seeding through the simulator control API is fixture setup, not an SOVD operation.
 The pinned CDA reports an execution as `completed` after each positive RequestResults response,
 even while the TimeCircuits result still reports less than 100% progress; the test checks both.
-
-### Patches
-
-This repository maintains local patches for upstream dependencies:
-
-| Patch | Purpose | Status |
-|-------|---------|--------|
-| `classic-diagnostic-adapter-export-requirements.patch` | Exposes the CDA requirement sources and Sphinx configuration as `requirements_docs` | Required for `//score/opensovd-cda:needs_json`; upstream does not export them |
