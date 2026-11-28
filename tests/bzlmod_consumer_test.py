@@ -45,7 +45,6 @@ def main() -> None:
 
     with tempfile.TemporaryDirectory(prefix="diagnostics-consumer-") as temp_dir:
         workspace = Path(temp_dir)
-        _ = shutil.copytree(ROOT / "patches", workspace / "patches")
         _ = shutil.copyfile(ROOT / ".bazelversion", workspace / ".bazelversion")
         _ = (workspace / "MODULE.bazel").write_text(
             "\n".join(
