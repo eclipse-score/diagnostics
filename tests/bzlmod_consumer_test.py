@@ -69,7 +69,8 @@ def main() -> None:
                 (
                     "set(@score_diagnostics//score/opensovd-core:gateway_files "
                     "@score_diagnostics//score/opensovd-cda:cda_files "
-                    "@score_diagnostics//score/opensovd-cda:cda_test_databases_files)"
+                    "@score_diagnostics//score/opensovd-cda:cda_test_databases_files "
+                    "@score_diagnostics//score/examples/sovd-client:sovd_client_files)"
                 ),
             ],
             cwd=workspace,

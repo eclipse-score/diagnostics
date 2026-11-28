@@ -11,6 +11,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # *******************************************************************************
 
+load("@rules_pkg//pkg:mappings.bzl", "pkg_attributes", "pkg_files", "strip_prefix")
 load("@rules_rust//rust:defs.bzl", "rust_binary", "rust_test")
 
 rust_binary(
@@ -23,9 +24,19 @@ rust_binary(
         "@opensovd_core//:opensovd-client",
         "@opensovd_core//:tokio",
         "@opensovd_core//:tower",
-        "@score_crate_index//:tracing",
-        "@score_crate_index//:tracing-subscriber",
+        # Core's crate index, unlike score_crate_index, generates these for QNX as well.
+        "@opensovd_core//:tracing",
+        "@opensovd_core//:tracing-subscriber",
     ],
+)
+
+# Packaging target: the consumer chooses the install location.
+pkg_files(
+    name = "sovd_client_files",
+    srcs = [":sovd-client"],
+    attributes = pkg_attributes(mode = "0755"),
+    strip_prefix = strip_prefix.files_only(),
+    visibility = ["//visibility:public"],
 )
 
 rust_test(

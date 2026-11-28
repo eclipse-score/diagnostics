@@ -162,8 +162,13 @@ The OpenSOVD gateway, CDA and client are development prototypes. The gateway
 target is public, `//score/opensovd-core:gateway_files` and
 `//score/opensovd-cda:cda_files` package the gateway and the CDA for an image,
 and `opensovd_core`, `classic-diagnostic-adapter` and `mbedtls-rs` are regular
-`bazel_dep`s, so another Bazel module can build them. The example client stays
-visible only to the CDA package.
+`bazel_dep`s, so another Bazel module can build them.
+`//score/examples/sovd-client:sovd_client_files` packages the example client,
+for example for a health check on an image: `sovd-client list-apps [URL]`
+authorizes, prints the id of each app of the gateway on its own line and exits
+with a non-zero status on any error. The URL defaults to `SOVD_BASE_URL`, then
+to `http://127.0.0.1:7690/sovd/v1`; `SOVD_CLIENT_ID` and `SOVD_CLIENT_SECRET`
+set the credentials. The client logs to stderr.
 
 Bazel only honours `git_override` in the root module. A consumer of
 `score_diagnostics` must therefore repeat the `git_override`s that this
