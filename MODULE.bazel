@@ -40,11 +40,13 @@ bazel_dep(name = "rules_foreign_cc", version = "0.17.0")
 bazel_dep(name = "rules_pkg", version = "1.1.0")
 bazel_dep(name = "opensovd_core", version = "0.0.0")
 
-# feat/score-integration includes the embeddable gateway runner, the public mDNS target and the
-# public client, server and shared dependency targets, and Client::authorize.
+# eclipse-opensovd/opensovd-core#304 (unmerged), based on feat/score-integration. It includes the
+# embeddable gateway runner, the public mDNS target, the public client, server and shared dependency
+# targets, Client::authorize, Core-owned platform settings for crate dependencies on QNX and
+# Core's own QNX patches of external crates.
 git_override(
     module_name = "opensovd_core",
-    commit = "f61eeeb4133e5c5a7c3541861489f12e306e4ee4",
+    commit = "e517aeb0042e7e4a5b7d72ca2d542147efcc5e87",
     remote = "https://github.com/eclipse-opensovd/opensovd-core.git",
 )
 
