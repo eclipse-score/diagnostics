@@ -50,7 +50,7 @@
         {
           "name": "tests::registered_application_is_discoverable_and_serves_data",
           "file": "score/opensovd-core/src/main.rs",
-          "line": 253,
+          "line": 246,
           "need": "comp_req__uds_data_bridge__read_handlers",
           "verify_type": "partially",
           "result": "passed",
@@ -363,7 +363,7 @@
         {
           "name": "tests::registered_application_is_discoverable_and_serves_data",
           "file": "score/opensovd-core/src/main.rs",
-          "line": 253,
+          "line": 246,
           "need": "comp_req__uds_data_bridge__utf8_data",
           "verify_type": "partially",
           "result": "passed",
@@ -394,7 +394,7 @@
         {
           "name": "tests::registered_application_is_discoverable_and_serves_data",
           "file": "score/opensovd-core/src/main.rs",
-          "line": 253,
+          "line": 246,
           "need": "comp_req__sovd_gateway__hosted_entities",
           "verify_type": "partially",
           "result": "passed",
@@ -414,7 +414,7 @@
         {
           "name": "tests::unreachable_upstream_keeps_local_entities_available",
           "file": "score/opensovd-core/src/main.rs",
-          "line": 323,
+          "line": 316,
           "need": "comp_req__sovd_gateway__upstream_unavailable",
           "verify_type": "partially",
           "result": "passed",
@@ -446,7 +446,7 @@
         {
           "name": "tests::upstream_entities_are_listed_over_a_unix_socket",
           "file": "score/opensovd-core/src/main.rs",
-          "line": 300,
+          "line": 293,
           "need": "comp_req__sovd_gateway__upstream_config",
           "verify_type": "partially",
           "result": "passed",
