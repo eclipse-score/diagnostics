@@ -482,6 +482,22 @@ async fn cda_serves_version_and_components() {
         "example client failed through gateway: {}",
         String::from_utf8_lossy(&output.stderr)
     );
+    // The health check of an image: the apps of the CDA and of the gateway, one id per line.
+    let output = Command::new(&example)
+        .args(["list-apps", &gateway_url])
+        .output()
+        .expect("list apps through gateway");
+    assert!(
+        output.status.success(),
+        "list-apps failed through gateway: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    let ids: Vec<&str> = stdout.lines().collect();
+    assert!(
+        ids.contains(&"sovd2uds") && ids.contains(&"score-diagnostics"),
+        "list-apps output: {stdout}"
+    );
     assert!(gateway.0.try_wait().expect("check gateway process").is_none());
 }
 
