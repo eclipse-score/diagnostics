@@ -1,6 +1,6 @@
 [
   {
-    "name": "tests/rust/rust_hello_test",
+    "name": "tests/rust/test-1416572525/rust_hello_test",
     "file": null,
     "line": null,
     "result": "passed",
@@ -420,7 +420,7 @@
     "FullyVerifies": null
   },
   {
-    "name": "score/mw/diag/example/example",
+    "name": "score/mw/diag/example/test-1086992829/example",
     "file": null,
     "line": null,
     "result": "passed",
@@ -854,7 +854,7 @@
     "FullyVerifies": null
   },
   {
-    "name": "score/mw/diag/api/data_resource_test",
+    "name": "score/mw/diag/api/test-2471572420/data_resource_test",
     "file": null,
     "line": null,
     "result": "passed",
@@ -868,7 +868,7 @@
     "FullyVerifies": null
   },
   {
-    "name": "score/mw/diag/api/operation_test",
+    "name": "score/mw/diag/api/test-314479116/operation_test",
     "file": null,
     "line": null,
     "result": "passed",
@@ -882,7 +882,7 @@
     "FullyVerifies": null
   },
   {
-    "name": "score/mw/diag/api/uds_adapters_test",
+    "name": "score/mw/diag/api/test-642403182/uds_adapters_test",
     "file": null,
     "line": null,
     "result": "passed",
@@ -896,7 +896,7 @@
     "FullyVerifies": null
   },
   {
-    "name": "score/mw/diag/api/common_test",
+    "name": "score/mw/diag/api/test-629301398/common_test",
     "file": null,
     "line": null,
     "result": "passed",
@@ -910,7 +910,7 @@
     "FullyVerifies": null
   },
   {
-    "name": "score/mw/diag/api/simple_operation_test",
+    "name": "score/mw/diag/api/test-102246072/simple_operation_test",
     "file": null,
     "line": null,
     "result": "passed",
@@ -1066,7 +1066,7 @@
   {
     "name": "tests::gateway_shutdown_runners_preserve_startup_errors",
     "file": "score/opensovd-core/src/main.rs",
-    "line": "191",
+    "line": "188",
     "result": "passed",
     "repo_name": "score_diagnostics",
     "hash": "",
@@ -1094,7 +1094,7 @@
   {
     "name": "tests::registered_application_is_discoverable_and_serves_data",
     "file": "score/opensovd-core/src/main.rs",
-    "line": "253",
+    "line": "246",
     "result": "passed",
     "repo_name": "score_diagnostics",
     "hash": "",
@@ -1108,7 +1108,7 @@
   {
     "name": "tests::unreachable_upstream_keeps_local_entities_available",
     "file": "score/opensovd-core/src/main.rs",
-    "line": "323",
+    "line": "316",
     "result": "passed",
     "repo_name": "score_diagnostics",
     "hash": "",
@@ -1136,7 +1136,7 @@
   {
     "name": "tests::upstream_entities_are_listed_over_a_unix_socket",
     "file": "score/opensovd-core/src/main.rs",
-    "line": "300",
+    "line": "293",
     "result": "passed",
     "repo_name": "score_diagnostics",
     "hash": "",
@@ -1148,7 +1148,7 @@
     "FullyVerifies": null
   },
   {
-    "name": "score/opensovd-core/gateway_auth_test",
+    "name": "score/opensovd-core/test-19866323/gateway_auth_test",
     "file": null,
     "line": null,
     "result": "passed",
@@ -1260,7 +1260,7 @@
     "FullyVerifies": null
   },
   {
-    "name": "score/examples/sovd-client/client_test",
+    "name": "score/examples/sovd-client/test-2034564825/client_test",
     "file": null,
     "line": null,
     "result": "passed",
@@ -1274,7 +1274,7 @@
     "FullyVerifies": null
   },
   {
-    "name": "score/examples/sovd-client/integration_test",
+    "name": "score/examples/sovd-client/test-532121762/integration_test",
     "file": null,
     "line": null,
     "result": "passed",
@@ -1290,7 +1290,7 @@
   {
     "name": "simulator_reads_through_gateway",
     "file": "score/opensovd-cda/tests/integration.rs",
-    "line": "562",
+    "line": "578",
     "result": "passed",
     "repo_name": "score_diagnostics",
     "hash": "",
