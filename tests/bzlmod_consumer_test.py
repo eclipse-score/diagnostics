@@ -19,7 +19,13 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-OVERRIDES = {"classic-diagnostic-adapter", "mbedtls-rs", "opensovd_core"}
+OVERRIDES = {
+    "classic-diagnostic-adapter",
+    "mbedtls-rs",
+    "opensovd_core",
+    "rules_rust",
+}
+OVERRIDE_FUNCTIONS = {"git_override", "single_version_override"}
 
 
 def main() -> None:
@@ -29,7 +35,10 @@ def main() -> None:
         if not isinstance(node, ast.Expr) or not isinstance(node.value, ast.Call):
             continue
         call = node.value
-        if not isinstance(call.func, ast.Name) or call.func.id != "git_override":
+        if (
+            not isinstance(call.func, ast.Name)
+            or call.func.id not in OVERRIDE_FUNCTIONS
+        ):
             continue
         for keyword in call.keywords:
             if keyword.arg == "module_name" and isinstance(keyword.value, ast.Constant):
@@ -39,13 +48,14 @@ def main() -> None:
                     overrides[name] = segment
 
     if not OVERRIDES <= overrides.keys():
-        raise ValueError(
-            f"Missing upstream git overrides: {OVERRIDES - overrides.keys()}"
-        )
+        raise ValueError(f"Missing upstream overrides: {OVERRIDES - overrides.keys()}")
 
     with tempfile.TemporaryDirectory(prefix="diagnostics-consumer-") as temp_dir:
         workspace = Path(temp_dir)
         _ = shutil.copyfile(ROOT / ".bazelversion", workspace / ".bazelversion")
+        # Override patches must be labels of the root module, so a consumer
+        # carries its own copy of them.
+        _ = shutil.copytree(ROOT / "patches", workspace / "patches")
         _ = (workspace / "MODULE.bazel").write_text(
             "\n".join(
                 [

@@ -170,10 +170,14 @@ with a non-zero status on any error. The URL defaults to `SOVD_BASE_URL`, then
 to `http://127.0.0.1:7690/sovd/v1`; `SOVD_CLIENT_ID` and `SOVD_CLIENT_SECRET`
 set the credentials. The client logs to stderr.
 
-Bazel only honours `git_override` in the root module. A consumer of
-`score_diagnostics` must therefore repeat the `git_override`s that this
-repository declares for these three modules (see [MODULE.bazel](MODULE.bazel)),
-and enable `--experimental_isolated_extension_usages` in its `.bazelrc`.
+Bazel only honours `git_override` and `single_version_override` in the root
+module. A consumer of `score_diagnostics` must therefore repeat the
+`git_override`s that this repository declares for these three modules and its
+`rules_rust` `single_version_override` (see [MODULE.bazel](MODULE.bazel)), and
+enable `--experimental_isolated_extension_usages` in its `.bazelrc`. Override
+patches must be files of the root module, so the consumer also carries its own
+copy of [patches/rules_rust](patches/rules_rust). reference_integration already
+uses the same `rules_rust` with these patches.
 
 The overrides pin upstream commits that are not released yet:
 
