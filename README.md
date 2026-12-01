@@ -175,15 +175,17 @@ Bazel only honours `git_override` in the root module. A consumer of
 repository declares for these three modules (see [MODULE.bazel](MODULE.bazel)),
 and enable `--experimental_isolated_extension_usages` in its `.bazelrc`.
 
-The overrides pin unmerged upstream commits:
+The overrides pin upstream commits that are not released yet:
 
-- `classic-diagnostic-adapter`: the head of
-  [CDA PR #779](https://github.com/eclipse-opensovd/classic-diagnostic-adapter/pull/779).
-  It includes the `requirements_docs` export merged in
-  [CDA PR #763](https://github.com/eclipse-opensovd/classic-diagnostic-adapter/pull/763).
-- `opensovd_core`: the head of
-  [OpenSOVD PR #304](https://github.com/eclipse-opensovd/opensovd-core/pull/304),
-  based on `feat/score-integration`.
+- `classic-diagnostic-adapter`: a commit on `main` that contains
+  [CDA PR #779](https://github.com/eclipse-opensovd/classic-diagnostic-adapter/pull/779),
+  the `requirements_docs` export from
+  [CDA PR #763](https://github.com/eclipse-opensovd/classic-diagnostic-adapter/pull/763)
+  and the crate-universe lockfiles from
+  [CDA PR #776](https://github.com/eclipse-opensovd/classic-diagnostic-adapter/pull/776).
+- `mbedtls-rs`: a commit on `main`, at least the one CDA pins.
+- `opensovd_core`: a commit on `feat/score-integration` that contains
+  [OpenSOVD PR #304](https://github.com/eclipse-opensovd/opensovd-core/pull/304).
 
 All Linux targets, including the OpenSOVD gateway, CDA and example client, use
 the `score_diag_x86_64_linux` configuration. Host build tools and target code

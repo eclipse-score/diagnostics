@@ -14,20 +14,19 @@ module(name = "score_diagnostics")
 
 bazel_dep(name = "classic-diagnostic-adapter", version = "0.1.0")
 
-# eclipse-opensovd/classic-diagnostic-adapter#779 (unmerged): keeps systemd notifications
-# Linux-only, supports QNX, patches some external crates for QNX in the CDA's own crate universe
-# and raises the main thread stack of the CDA binary on QNX. It includes the requirements_docs
-# export used by //score/opensovd-cda:needs_json (eclipse-opensovd/classic-diagnostic-adapter#763).
+# CDA main. It contains the QNX support (eclipse-opensovd/classic-diagnostic-adapter#779), the
+# requirements_docs export used by //score/opensovd-cda:needs_json (#763) and the crate-universe
+# lockfiles for downstream consumers (#776).
 git_override(
     module_name = "classic-diagnostic-adapter",
-    commit = "afb0621d917d27f3d64b08400406800a09cb3c1a",
+    commit = "14d785915032e4fffdd57918067ea02bf7b1e88f",
     remote = "https://github.com/eclipse-opensovd/classic-diagnostic-adapter.git",
 )
 
 bazel_dep(name = "mbedtls-rs", version = "0.1.0")
 git_override(
     module_name = "mbedtls-rs",
-    commit = "1dac0d8c6a80feb3864e86aac80b35cf34b10f87",
+    commit = "550462fca12e67d7581085d0417aa11371029c84",
     remote = "https://github.com/eclipse-opensovd/mbedtls-rs.git",
 )
 
@@ -40,13 +39,13 @@ bazel_dep(name = "rules_foreign_cc", version = "0.17.0")
 bazel_dep(name = "rules_pkg", version = "1.1.0")
 bazel_dep(name = "opensovd_core", version = "0.0.0")
 
-# eclipse-opensovd/opensovd-core#304 (unmerged), based on feat/score-integration. It includes the
+# opensovd-core feat/score-integration, which contains eclipse-opensovd/opensovd-core#304. It includes the
 # embeddable gateway runner, the public mDNS target, the public client, server and shared dependency
 # targets, Client::authorize, Core-owned platform settings for crate dependencies on QNX and
 # Core's own QNX patches of external crates.
 git_override(
     module_name = "opensovd_core",
-    commit = "e517aeb0042e7e4a5b7d72ca2d542147efcc5e87",
+    commit = "d5627fd163f66496ac0e89a4d0718dd94b78bcc7",
     remote = "https://github.com/eclipse-opensovd/opensovd-core.git",
 )
 
