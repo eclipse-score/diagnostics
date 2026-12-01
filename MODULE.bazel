@@ -109,6 +109,26 @@ bazel_dep(name = "googletest", version = "1.17.0.bcr.2", dev_dependency = True)
 
 # Rust rules for Bazel
 bazel_dep(name = "rules_rust", version = "0.70.0")
+
+# The same rules_rust as reference_integration, so CI here builds what it builds. CDA main asks
+# for rules_rust 0.71.3, which cannot read the compact lockfile that opensovd_core ships.
+single_version_override(
+    module_name = "rules_rust",
+    patch_strip = 1,
+    patches = [
+        # Partial backport of upstream rules_rust 0.71.1 (bazelbuild/rules_rust#4109): trust the
+        # lockfile of a non-root crate universe. Drop with rules_rust >= 0.71.1.
+        "//patches/rules_rust:002-crate-universe-trust-non-root-lockfile.patch",
+        # Cherry-pick of upstream rules_rust 5d40f13 (bazelbuild/rules_rust#4425): resolve crate
+        # annotation patches against the module that declares them. Drop with the first rules_rust
+        # release after 0.75.0.
+        "//patches/rules_rust:004-crate-universe-resolve-annotation-patches.patch",
+        # Partial backport of upstream rules_rust 0.74.0 (bazelbuild/rules_rust#4133, read side
+        # only): accept compact lockfiles. Drop with rules_rust >= 0.74.0.
+        "//patches/rules_rust:005-crate-universe-read-compact-lockfiles.patch",
+    ],
+    version = "0.68.2-score",
+)
 bazel_dep(name = "score_crates", version = "0.0.10")
 
 bazel_dep(name = "score_toolchains_rust", version = "0.10.1", dev_dependency = True)
