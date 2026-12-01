@@ -14,8 +14,6 @@ name: License check preparation
 on:
   pull_request_target:
     types: [opened, reopened, synchronize]
-  merge_group:
-    types: [checks_requested]
 
 permissions:
   pull-requests: write

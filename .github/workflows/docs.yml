@@ -20,8 +20,6 @@ on:
 jobs:
   docs-publish:
     # Only publish for events that produce a real, addressable doc version.
-    # merge_group runs are ephemeral (merge-queue checks) and would otherwise
-    # cause unintended Pages publishes / preview-folder churn.
     if: |
       github.event.workflow_run.conclusion == 'success' &&
       contains(fromJSON('["pull_request", "push", "release"]'), github.event.workflow_run.event)
