@@ -12,23 +12,15 @@
     "url": "https://eclipse-score.github.io/diagnostics/pr-104/"
   },
   {
+    "version": "pr-105",
+    "url": "https://eclipse-score.github.io/diagnostics/pr-105/"
+  },
+  {
     "version": "pr-106",
     "url": "https://eclipse-score.github.io/diagnostics/pr-106/"
   },
   {
     "version": "pr-108",
     "url": "https://eclipse-score.github.io/diagnostics/pr-108/"
-  },
-  {
-    "version": "pr-109",
-    "url": "https://eclipse-score.github.io/diagnostics/pr-109/"
-  },
-  {
-    "version": "pr-110",
-    "url": "https://eclipse-score.github.io/diagnostics/pr-110/"
-  },
-  {
-    "version": "pr-105",
-    "url": "https://eclipse-score.github.io/diagnostics/pr-105/"
   }
 ]
