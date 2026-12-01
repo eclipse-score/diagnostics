@@ -13,20 +13,20 @@
 module(name = "score_diagnostics")
 
 bazel_dep(name = "classic-diagnostic-adapter", version = "0.1.0")
+
+# CDA main. It contains the QNX support (eclipse-opensovd/classic-diagnostic-adapter#779), the
+# requirements_docs export used by //score/opensovd-cda:needs_json (#763) and the crate-universe
+# lockfiles for downstream consumers (#776).
 git_override(
     module_name = "classic-diagnostic-adapter",
-    commit = "f613cde67473d6746725edc9cbf8f64179a74f6a",
-    patch_strip = 1,
-    patches = [
-        "//patches:classic-diagnostic-adapter-export-requirements.patch",
-    ],
+    commit = "14d785915032e4fffdd57918067ea02bf7b1e88f",
     remote = "https://github.com/eclipse-opensovd/classic-diagnostic-adapter.git",
 )
 
 bazel_dep(name = "mbedtls-rs", version = "0.1.0")
 git_override(
     module_name = "mbedtls-rs",
-    commit = "1dac0d8c6a80feb3864e86aac80b35cf34b10f87",
+    commit = "550462fca12e67d7581085d0417aa11371029c84",
     remote = "https://github.com/eclipse-opensovd/mbedtls-rs.git",
 )
 
@@ -39,11 +39,13 @@ bazel_dep(name = "rules_foreign_cc", version = "0.17.0")
 bazel_dep(name = "rules_pkg", version = "1.1.0")
 bazel_dep(name = "opensovd_core", version = "0.0.0")
 
-# feat/score-integration includes the embeddable gateway runner, the public mDNS target and the
-# public client, server and shared dependency targets, and Client::authorize.
+# opensovd-core feat/score-integration, which contains eclipse-opensovd/opensovd-core#304. It includes the
+# embeddable gateway runner, the public mDNS target, the public client, server and shared dependency
+# targets, Client::authorize, Core-owned platform settings for crate dependencies on QNX and
+# Core's own QNX patches of external crates.
 git_override(
     module_name = "opensovd_core",
-    commit = "f61eeeb4133e5c5a7c3541861489f12e306e4ee4",
+    commit = "d5627fd163f66496ac0e89a4d0718dd94b78bcc7",
     remote = "https://github.com/eclipse-opensovd/opensovd-core.git",
 )
 
@@ -105,7 +107,28 @@ bazel_dep(name = "rules_shell", version = "0.8.0", dev_dependency = True)
 bazel_dep(name = "googletest", version = "1.17.0.bcr.2", dev_dependency = True)
 
 # Rust rules for Bazel
-bazel_dep(name = "rules_rust", version = "0.68.2-score")
+bazel_dep(name = "rules_rust", version = "0.70.0")
+
+# The same rules_rust as reference_integration, so CI here builds what it builds. CDA main asks
+# for rules_rust 0.71.3, which cannot read the compact lockfile that opensovd_core ships.
+single_version_override(
+    module_name = "rules_rust",
+    patch_strip = 1,
+    patches = [
+        # Partial backport of upstream rules_rust 0.71.1 (bazelbuild/rules_rust#4109): trust the
+        # lockfile of a non-root crate universe. Drop with rules_rust >= 0.71.1.
+        "//patches/rules_rust:002-crate-universe-trust-non-root-lockfile.patch",
+        # Cherry-pick of upstream rules_rust 5d40f13 (bazelbuild/rules_rust#4425): resolve crate
+        # annotation patches against the module that declares them. Drop with the first rules_rust
+        # release after 0.75.0.
+        "//patches/rules_rust:004-crate-universe-resolve-annotation-patches.patch",
+        # Partial backport of upstream rules_rust 0.74.0 (bazelbuild/rules_rust#4133, read side
+        # only): accept compact lockfiles. Drop with rules_rust >= 0.74.0.
+        "//patches/rules_rust:005-crate-universe-read-compact-lockfiles.patch",
+    ],
+    version = "0.68.2-score",
+)
+
 bazel_dep(name = "score_crates", version = "0.0.15")
 
 bazel_dep(name = "score_toolchains_rust", version = "0.10.1", dev_dependency = True)

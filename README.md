@@ -162,15 +162,34 @@ The OpenSOVD gateway, CDA and client are development prototypes. The gateway
 target is public, `//score/opensovd-core:gateway_files` and
 `//score/opensovd-cda:cda_files` package the gateway and the CDA for an image,
 and `opensovd_core`, `classic-diagnostic-adapter` and `mbedtls-rs` are regular
-`bazel_dep`s, so another Bazel module can build them. The example client stays
-visible only to the CDA package.
+`bazel_dep`s, so another Bazel module can build them.
+`//score/examples/sovd-client:sovd_client_files` packages the example client,
+for example for a health check on an image: `sovd-client list-apps [URL]`
+authorizes, prints the id of each app of the gateway on its own line and exits
+with a non-zero status on any error. The URL defaults to `SOVD_BASE_URL`, then
+to `http://127.0.0.1:7690/sovd/v1`; `SOVD_CLIENT_ID` and `SOVD_CLIENT_SECRET`
+set the credentials. The client logs to stderr.
 
-Bazel only honours `git_override` and patches in the root module. A consumer of
-`score_diagnostics` must therefore repeat the `git_override`s and `patches`
-that this repository declares for these three modules (see
-[MODULE.bazel](MODULE.bazel) and [patches](patches)), and enable
-`--experimental_isolated_extension_usages` in its `.bazelrc`. This can go away
-once the patches are no longer needed (eclipse-opensovd/opensovd-core#247).
+Bazel only honours `git_override` and `single_version_override` in the root
+module. A consumer of `score_diagnostics` must therefore repeat the
+`git_override`s that this repository declares for these three modules and its
+`rules_rust` `single_version_override` (see [MODULE.bazel](MODULE.bazel)), and
+enable `--experimental_isolated_extension_usages` in its `.bazelrc`. Override
+patches must be files of the root module, so the consumer also carries its own
+copy of [patches/rules_rust](patches/rules_rust). reference_integration already
+uses the same `rules_rust` with these patches.
+
+The overrides pin upstream commits that are not released yet:
+
+- `classic-diagnostic-adapter`: a commit on `main` that contains
+  [CDA PR #779](https://github.com/eclipse-opensovd/classic-diagnostic-adapter/pull/779),
+  the `requirements_docs` export from
+  [CDA PR #763](https://github.com/eclipse-opensovd/classic-diagnostic-adapter/pull/763)
+  and the crate-universe lockfiles from
+  [CDA PR #776](https://github.com/eclipse-opensovd/classic-diagnostic-adapter/pull/776).
+- `mbedtls-rs`: a commit on `main`, at least the one CDA pins.
+- `opensovd_core`: a commit on `feat/score-integration` that contains
+  [OpenSOVD PR #304](https://github.com/eclipse-opensovd/opensovd-core/pull/304).
 
 All Linux targets, including the OpenSOVD gateway, CDA and example client, use
 the `score_diag_x86_64_linux` configuration. Host build tools and target code
@@ -179,7 +198,7 @@ use the same hermetic toolchains:
 | Component | Toolchain | Version |
 |-----------|-----------|---------|
 | **C/C++** | GCC (hermetic) | 12.2.0 |
-| **Rust** | Ferrocene | Pinned by `score_toolchains_rust` 0.9.1 |
+| **Rust** | Ferrocene | Pinned by `score_toolchains_rust` 0.10.1 |
 
 `rules_foreign_cc` 0.17.0 uses pkgconf for native dependency builds with the
 hermetic GCC toolchain. Auto-detected system C/C++ toolchains are disabled.
@@ -228,11 +247,3 @@ target enables the `ecu_simulator` Rust feature.
 Seeding through the simulator control API is fixture setup, not an SOVD operation.
 The pinned CDA reports an execution as `completed` after each positive RequestResults response,
 even while the TimeCircuits result still reports less than 100% progress; the test checks both.
-
-### Patches
-
-This repository maintains local patches for upstream dependencies:
-
-| Patch | Purpose | Status |
-|-------|---------|--------|
-| `classic-diagnostic-adapter-export-requirements.patch` | Exposes the CDA requirement sources and Sphinx configuration as `requirements_docs` | Required for `//score/opensovd-cda:needs_json`; upstream does not export them |

@@ -166,39 +166,31 @@ mod tests {
 
     #[tokio::test(flavor = "current_thread")]
     async fn gateway_startup_errors_are_reported() {
-        let address = free_address();
+        // Option parsing rejects invalid configurations such as wildcard CORS with credentials, so
+        // the startup error is a port that this test holds until the gateway has given up.
+        let reservation = std::net::TcpListener::bind("127.0.0.1:0").expect("reserve test port");
+        let address = reservation.local_addr().expect("test address");
         let url = format!("http://{address}/sovd");
-        let options = opensovd_gateway::cli::try_parse_from([
-            "opensovd-gateway",
-            "--url",
-            url.as_str(),
-            "--cors-origin",
-            "*",
-            "--cors-credentials",
-        ])
-        .expect("options");
+        let options = opensovd_gateway::cli::try_parse_from(["opensovd-gateway", "--url", url.as_str()])
+            .expect("options");
         let mut task = spawn_gateway(options, topology().await.expect("topology"));
         let client = Client::builder()
             .base_uri(&format!("http://{address}/sovd/v1"))
             .expect("URL")
             .build()
             .expect("client");
-        let error = wait_for_ready(&mut task, &client).await.expect_err("invalid CORS");
-        assert!(error.contains("credentials"), "{error}");
+        let error = wait_for_ready(&mut task, &client).await.expect_err("occupied port");
+        drop(reservation);
+        assert!(error.contains("failed to bind"), "{error}");
     }
 
     #[tokio::test(flavor = "current_thread")]
     async fn gateway_shutdown_runners_preserve_startup_errors() {
         for supplied_auth in [false, true] {
-            let options = opensovd_gateway::cli::try_parse_from([
-                "opensovd-gateway",
-                "--url",
-                "http://127.0.0.1:0/sovd",
-                "--cors-origin",
-                "*",
-                "--cors-credentials",
-            ])
-            .expect("options");
+            let reservation = std::net::TcpListener::bind("127.0.0.1:0").expect("reserve test port");
+            let url = format!("http://{}/sovd", reservation.local_addr().expect("test address"));
+            let options = opensovd_gateway::cli::try_parse_from(["opensovd-gateway", "--url", url.as_str()])
+                .expect("options");
             let result = tokio::time::timeout(Duration::from_secs(5), async move {
                 if supplied_auth {
                     let auth = auth::configured(&options).expect("placeholder auth");
@@ -214,9 +206,10 @@ mod tests {
                 }
             })
             .await
-            .expect("runner must reject invalid CORS promptly");
-            let error = result.expect_err("invalid CORS");
-            assert!(error.to_string().contains("credentials"), "{error}");
+            .expect("runner must reject an occupied port promptly");
+            drop(reservation);
+            let error = result.expect_err("occupied port");
+            assert!(error.to_string().contains("failed to bind"), "{error}");
         }
     }
 
