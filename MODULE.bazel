@@ -17,9 +17,8 @@ module(name = "score_diagnostics")
 # MODULE.bazel is not evaluated: the crate universes they declare are repeated below.
 http_archive = use_repo_rule("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
 
-# CDA main. It contains the QNX support (eclipse-opensovd/classic-diagnostic-adapter#779), the
-# requirements_docs export used by //score/opensovd-cda:needs_json (#763) and the crate-universe
-# lockfiles for downstream consumers (#776).
+# CDA main. It contains the QNX support (eclipse-opensovd/classic-diagnostic-adapter#779) and the
+# crate-universe lockfiles for downstream consumers (#776).
 http_archive(
     name = "classic-diagnostic-adapter",
     integrity = "sha256-s6GO802dF2ylKCofUTzFta2gbmDxZGSpYeeJqxVlCZw=",
@@ -228,14 +227,6 @@ pip = use_extension(
     "@rules_python//python/extensions:pip.bzl",
     "pip",
 )
-pip.parse(
-    envsubst = ["PIP_INDEX_URL"],
-    extra_pip_args = ["--index-url=${PIP_INDEX_URL:-https://pypi.org/simple/}"],
-    hub_name = "module_template_docs_hub_env",
-    python_version = _PYTHON_VERSION,
-    requirements_lock = "@score_docs_as_code//src:requirements.txt",
-)
-use_repo(pip, "module_template_docs_hub_env")
 
 # Independent DNS-SD client for the gateway's Linux network integration test.
 pip.parse(
