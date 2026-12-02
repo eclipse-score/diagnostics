@@ -161,8 +161,9 @@ When used with macros like `dash_license_checker`, it allows dynamic selection o
 The OpenSOVD gateway, CDA and client are development prototypes. The gateway
 target is public, `//score/opensovd-core:gateway_files` and
 `//score/opensovd-cda:cda_files` package the gateway and the CDA for an image,
-and `opensovd_core`, `classic-diagnostic-adapter` and `mbedtls-rs` are regular
-`bazel_dep`s, so another Bazel module can build them.
+and `opensovd_core`, `classic-diagnostic-adapter` and `mbedtls-rs` are source
+archives that this module fetches itself, so another Bazel module can build them
+by depending on `score_diagnostics` alone.
 `//score/examples/sovd-client:sovd_client_files` packages the example client,
 for example for a health check on an image: `sovd-client list-apps [URL]`
 authorizes, prints the id of each app of the gateway on its own line and exits
@@ -170,16 +171,26 @@ with a non-zero status on any error. The URL defaults to `SOVD_BASE_URL`, then
 to `http://127.0.0.1:7690/sovd/v1`; `SOVD_CLIENT_ID` and `SOVD_CLIENT_SECRET`
 set the credentials. The client logs to stderr.
 
-Bazel only honours `git_override` and `single_version_override` in the root
-module. A consumer of `score_diagnostics` must therefore repeat the
-`git_override`s that this repository declares for these three modules and its
-`rules_rust` `single_version_override` (see [MODULE.bazel](MODULE.bazel)), and
-enable `--experimental_isolated_extension_usages` in its `.bazelrc`. Override
-patches must be files of the root module, so the consumer also carries its own
-copy of [patches/rules_rust](patches/rules_rust). reference_integration already
-uses the same `rules_rust` with these patches.
+The three are fetched with `http_archive`, not as Bazel modules, so a consumer
+does not declare or override them and does not see them: it uses the targets
+and aliases of `score_diagnostics`. Their own `MODULE.bazel` is not evaluated,
+so [MODULE.bazel](MODULE.bazel) repeats the crate universes they declare, with
+lockfiles in [bazel/crates](bazel/crates). Keep both in sync when bumping a pin
+and repin with `CARGO_BAZEL_REPIN=true bazel mod deps`. The crate universe of
+CDA's optional CAN transport is left out; only `sd-notify`, which CDA's Linux
+build takes from it, is provided.
 
-The overrides pin upstream commits that are not released yet:
+Core's gateway build stamp is set through
+`--@score_diagnostics//score/opensovd-core:gateway_build_stamp=<label>`.
+
+Bazel only honours `single_version_override` in the root module. A consumer of
+`score_diagnostics` must therefore repeat its `rules_rust`
+`single_version_override` (see [MODULE.bazel](MODULE.bazel)). Override patches
+must be files of the root module, so the consumer also carries its own copy of
+[patches/rules_rust](patches/rules_rust). reference_integration already uses the
+same `rules_rust` with these patches.
+
+The archives pin upstream commits that are not released yet:
 
 - `classic-diagnostic-adapter`: a commit on `main` that contains
   [CDA PR #779](https://github.com/eclipse-opensovd/classic-diagnostic-adapter/pull/779),
