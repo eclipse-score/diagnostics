@@ -40,13 +40,19 @@ dash_license_checker(
 )
 
 docs(
+    bundles = [
+        {
+            "attach_to": "components/cda/index",
+            "bundle": "//score/opensovd-cda:upstream_requirements",
+            "mount_at": "components/cda/upstream",
+        },
+    ],
     code_targets = [
         "//score/opensovd-core:requirement_sources",
     ],
     # ide_support also supplies the Python environment used by BasedPyright.
     deps = ["@gateway_test_deps//zeroconf"],
     external_needs = [
-        "//score/opensovd-cda:needs_json",
         "@score_platform//:needs_json_file",
         "@score_process_description//:needs_json_file",
     ],

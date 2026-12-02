@@ -42,7 +42,7 @@ Functional Requirements
 
    The classic diagnostic adapter shall serve its SOVD API on the HTTP or HTTPS port set in its configuration.
 
-   Refines :need:`req~sovd-api-http-server-port`.
+   Refines :need:`comp_req__cda__upstream_http_port`.
 
 .. comp_req:: CDA Faults Endpoint
    :id: comp_req__cda__faults
@@ -61,7 +61,7 @@ Functional Requirements
      ``GET /components/{ecu}/faults/{code}``,
    * clear the ECU's fault memory at ``DELETE /components/{ecu}/faults``.
 
-   Refines :need:`req~sovd-api-faults-endpoint`.
+   Refines :need:`comp_req__cda__upstream_faults`.
 
 .. comp_req:: CDA Asynchronous Operations
    :id: comp_req__cda__operations
@@ -83,7 +83,7 @@ Functional Requirements
      the status ``stopped`` and the Stop result when the ECU returns output data, or with HTTP 204 when it
      returns none, and answer later requests for that execution with HTTP 404.
 
-   Refines :need:`req~sovd-api-operations-handling`.
+   Refines :need:`comp_req__cda__upstream_operations`.
 
 .. comp_req:: CDA ECU Lock
    :id: comp_req__cda__lock_api
@@ -100,7 +100,7 @@ Functional Requirements
    owned by that client at ``GET /components/{ecu}/locks/{id}``, and release it at
    ``DELETE /components/{ecu}/locks/{id}``.
 
-   Refines :need:`req~sovd-api-lock-api`.
+   Refines :need:`comp_req__cda__upstream_lock_api`.
 
 .. comp_req:: CDA ECU Lock Enforcement
    :id: comp_req__cda__lock_enforcement
@@ -116,7 +116,7 @@ Functional Requirements
    HTTP 409 and leave the ECU unchanged when no lock is held on the ECU, and shall execute the request when
    the client holds a lock on the ECU.
 
-   Refines :need:`req~sovd-api-lock-ecu-enforcement`.
+   Refines :need:`comp_req__cda__upstream_lock_ecu`.
 
 .. comp_req:: CDA UDS Service Mapping
    :id: comp_req__cda__resource_mapping
@@ -138,4 +138,4 @@ Functional Requirements
    * ``/operations/reset`` executions to ECUReset (SID 11\ :sub:`16`),
    * other ``/operations/{op}`` executions to RoutineControl (SID 31\ :sub:`16`).
 
-   Refines :need:`req~sovd-api-standardized-resource-collection-mapping`.
+   Refines :need:`comp_req__cda__upstream_resource_mapping`.

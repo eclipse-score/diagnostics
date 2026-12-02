@@ -39,9 +39,9 @@ requests into UDS for classic ECUs. It is one of the upstream SOVD servers that 
 Motivation and Rationale
 ========================
 
-The CDA is specified and developed in https://github.com/eclipse-opensovd/classic-diagnostic-adapter. Its
-requirements are built from the pinned CDA sources (``//score/opensovd-cda:needs_json``) and referenced
-directly. The requirements below state the CDA behavior that the v1.0 integration relies on, refine the
+The CDA is specified and developed in https://github.com/eclipse-opensovd/classic-diagnostic-adapter. The
+CDA requirements that this module relies on are taken from the pinned CDA sources (``@cda_requirements``)
+and listed under :doc:`upstream/index`. The requirements below state the CDA behavior that the v1.0 integration relies on, refine the
 upstream CDA requirement they come from, and trace them to :need:`feat_req__diagnostics__classic_adapter`.
 
 Component
