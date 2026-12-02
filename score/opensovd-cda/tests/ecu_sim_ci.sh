@@ -30,7 +30,9 @@ tester_address=172.42.0.1
 control=http://127.0.0.1:8181
 
 bazel fetch --repo=@classic-diagnostic-adapter
-compose_file="$(bazel info output_base)/external/classic-diagnostic-adapter+/testcontainer/docker-compose.yml"
+# The canonical name of the CDA repository depends on how this module fetches it.
+cda_repo="$(bazel mod dump_repo_mapping '' | python3 -c 'import json, sys; print(json.load(sys.stdin)["classic-diagnostic-adapter"])')"
+compose_file="$(bazel info output_base)/external/${cda_repo}/testcontainer/docker-compose.yml"
 compose=(docker compose -f "$compose_file" -p "score-diag-ecu-$$")
 
 cleanup() {

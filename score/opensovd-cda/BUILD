@@ -41,6 +41,10 @@ _INTEGRATION_DATA = [
     "@classic-diagnostic-adapter//testcontainer/odx:mdd",
 ]
 
+# Runfiles path of the CDA binary. Its first component is the CDA repository's directory, whose
+# canonical name depends on how this module fetches the CDA and whether it is root.
+_INTEGRATION_ENV = {"CDA_BINARY": "$(rlocationpath :opensovd-cda)"}
+
 _INTEGRATION_DEPS = [
     "@opensovd_core//:http",
     "@opensovd_core//:opensovd-client",
@@ -52,6 +56,7 @@ _INTEGRATION_DEPS = [
 rust_test(
     name = "integration_test_binary",
     srcs = ["tests/integration.rs"],
+    env = _INTEGRATION_ENV,
     data = _INTEGRATION_DATA,
     tags = ["manual"],
     deps = _INTEGRATION_DEPS,
@@ -61,6 +66,7 @@ rust_test(
 rust_test(
     name = "simulator_test_binary",
     srcs = ["tests/integration.rs"],
+    env = _INTEGRATION_ENV,
     crate_features = ["ecu_simulator"],
     data = _INTEGRATION_DATA,
     tags = ["manual"],

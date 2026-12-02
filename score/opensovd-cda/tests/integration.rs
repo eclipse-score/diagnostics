@@ -77,6 +77,18 @@ fn runfile(path: &str) -> PathBuf {
         .unwrap_or_else(|| panic!("runfile not found: {path}"))
 }
 
+/// The CDA binary, from `CDA_BINARY`.
+fn cda_binary() -> PathBuf {
+    runfile(&env::var("CDA_BINARY").expect("CDA_BINARY"))
+}
+
+/// A file of the CDA repository, given relative to its root.
+fn cda_runfile(path: &str) -> PathBuf {
+    let binary = env::var("CDA_BINARY").expect("CDA_BINARY");
+    let repository = binary.split('/').next().expect("CDA_BINARY has a repository directory");
+    runfile(&format!("{repository}/{path}"))
+}
+
 /// Writes a CDA configuration that serves on `socket`. `doip` is the body of the `[doip]`
 /// section and `init_mode` the diagnostic communication mode.
 fn write_config(path: &Path, database: &Path, storage: &Path, socket: &Path, doip: &str, init_mode: &str) {
@@ -211,14 +223,14 @@ async fn start_cda(binary: &Path, config: &Path, socket: &Path) -> Option<(Child
 // # verifies: comp_req__sovd_gateway__single_entry_point, comp_req__sovd_gateway__forwarding, comp_req__sovd_gateway__merged_discovery, comp_req__sovd_gateway__reference_rewrite
 #[tokio::test(flavor = "current_thread")]
 async fn cda_serves_version_and_components() {
-    let binary = runfile("classic-diagnostic-adapter+/cda-main/opensovd-cda");
+    let binary = cda_binary();
     let mdd = runfile("score/opensovd-cda/mdd/functional_groups.mdd");
     let temp = test_dir();
     let database = temp.0.join("database");
     fs::create_dir_all(&database).expect("create database directory");
     fs::copy(&mdd, database.join("functional_groups.mdd")).expect("copy MDD fixture");
     // CDA lists loaded ECUs even when they are offline; no simulator or bus request is needed.
-    let ecu_mdd = runfile("classic-diagnostic-adapter+/testcontainer/odx/FLXC1000.mdd");
+    let ecu_mdd = cda_runfile("testcontainer/odx/FLXC1000.mdd");
     fs::copy(ecu_mdd, database.join("FLXC1000.mdd")).expect("copy ECU MDD fixture");
     let config = temp.0.join("cda.toml");
     let storage = temp.0.join("storage");
@@ -593,10 +605,10 @@ async fn simulator_reads_through_gateway() {
     fs::create_dir_all(&database).expect("create database directory");
     fs::create_dir_all(&storage).expect("create storage directory");
     for (source, name) in [
-        ("score/opensovd-cda/mdd/functional_groups.mdd", "functional_groups.mdd"),
-        ("classic-diagnostic-adapter+/testcontainer/odx/FLXC1000.mdd", "FLXC1000.mdd"),
+        (runfile("score/opensovd-cda/mdd/functional_groups.mdd"), "functional_groups.mdd"),
+        (cda_runfile("testcontainer/odx/FLXC1000.mdd"), "FLXC1000.mdd"),
     ] {
-        fs::copy(runfile(source), database.join(name)).expect("copy MDD fixture");
+        fs::copy(source, database.join(name)).expect("copy MDD fixture");
     }
     let socket = SocketFile::new();
     let config = temp.0.join("cda.toml");
@@ -605,13 +617,7 @@ async fn simulator_reads_through_gateway() {
 tester_subnet = "255.255.0.0""#
     );
     write_config(&config, &database, &storage, &socket.0, &doip, "Always");
-    let (_cda, _) = start_cda(
-        &runfile("classic-diagnostic-adapter+/cda-main/opensovd-cda"),
-        &config,
-        &socket.0,
-    )
-    .await
-    .expect("CDA did not start");
+    let (_cda, _) = start_cda(&cda_binary(), &config, &socket.0).await.expect("CDA did not start");
     let gateway = runfile("score/opensovd-core/opensovd-gateway");
     let upstream = format!("unix:{}:/vehicle/v15", socket.0.display());
     let mut started = None;
