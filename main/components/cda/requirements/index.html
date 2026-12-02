@@ -72,7 +72,7 @@
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
-    <link rel="next" title="Fault Library" href="../../fault_lib/index.html" />
+    <link rel="next" title="CDA Requirements" href="../upstream/index.html" />
     <link rel="prev" title="Classic Diagnostic Adapter" href="../index.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
@@ -441,6 +441,7 @@
   <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
   <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
 <li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Requirements</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../upstream/index.html">CDA Requirements</a></li>
 </ul>
 </div>
 </nav></div>
@@ -547,7 +548,7 @@ html[data-theme="dark"] .score-testcase-result--disabled {
 </style>
 <section id="requirements">
 <span id="classic-diagnostic-adapter-requirements"></span><h1>Requirements<a class="headerlink" href="#requirements" title="Link to this heading">#</a></h1>
-<div class="need_container docutils container" id="SNCB-fe9b1402">
+<div class="need_container docutils container" id="SNCB-72f11470">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_document table" id="doc__classic_diagnostic_adapter_requirements">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -594,7 +595,7 @@ html[data-theme="dark"] .score-testcase-result--disabled {
 </div>
 <section id="functional-requirements">
 <h2>Functional Requirements<a class="headerlink" href="#functional-requirements" title="Link to this heading">#</a></h2>
-<div class="need_container docutils container" id="SNCB-debabb2f">
+<div class="need_container docutils container" id="SNCB-a7df5b37">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__cda__http_server_port">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -625,7 +626,7 @@ html[data-theme="dark"] .score-testcase-result--disabled {
 <td class="meta" colspan="3"></td>
 </tr>
 <tr class="content row-odd"><td class="content" colspan="6"><p>The classic diagnostic adapter shall serve its SOVD API on the HTTP or HTTPS port set in its configuration.</p>
-<p>Refines <a class="external_link reference external" href="https://eclipse-opensovd.github.io/classic-diagnostic-adapter/02_requirements/02_sovd.html#req~sovd-api-http-server-port">req~sovd-api-http-server-port</a>.</p>
+<p>Refines <a class="reference internal" href="../upstream/index.html#comp_req__cda__upstream_http_port" title="comp_req__cda__upstream_http_port"><em class="xref need">HTTP-Server-Port (comp_req__cda__upstream_http_port)</em></a>.</p>
 </td>
 </tr>
 <tr class="footer row-even"><td class="footer_left" colspan="2"><div class="needs_footer_left line-block">
@@ -642,7 +643,7 @@ html[data-theme="dark"] .score-testcase-result--disabled {
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-868d3849">
+<div class="need_container docutils container" id="SNCB-db2a0068">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__cda__faults">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -663,7 +664,7 @@ html[data-theme="dark"] .score-testcase-result--disabled {
 <tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
 <div class="line"><span><span><div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_diagnostics</span></span></div>
 <div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Interface</span></span></div>
-<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/a3dfd360cac1345a2000f0241ac47f239773ba96/score/opensovd-cda/tests/integration.rs#L578">simulator_reads_through_gateway<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
+<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/c50b407d730c2473183695e3b8fbf043acfbbdb8/score/opensovd-cda/tests/integration.rs#L590">simulator_reads_through_gateway<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/diagnostics/requirements/index.html#feat_req__diagnostics__classic_adapter">feat_req__diagnostics__classic_adapter</a></span></span></div>
@@ -680,7 +681,7 @@ html[data-theme="dark"] .score-testcase-result--disabled {
 <code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/components/{ecu}/faults/{code}</span></code>,</p></li>
 <li><p>clear the ECU’s fault memory at <code class="docutils literal notranslate"><span class="pre">DELETE</span> <span class="pre">/components/{ecu}/faults</span></code>.</p></li>
 </ul>
-<p>Refines <a class="external_link reference external" href="https://eclipse-opensovd.github.io/classic-diagnostic-adapter/02_requirements/02_sovd.html#req~sovd-api-faults-endpoint">req~sovd-api-faults-endpoint</a>.</p>
+<p>Refines <a class="reference internal" href="../upstream/index.html#comp_req__cda__upstream_faults" title="comp_req__cda__upstream_faults"><em class="xref need">Faults Endpoint (comp_req__cda__upstream_faults)</em></a>.</p>
 </td>
 </tr>
 <tr class="footer row-even"><td class="footer_left" colspan="2"><div class="needs_footer_left line-block">
@@ -697,7 +698,7 @@ html[data-theme="dark"] .score-testcase-result--disabled {
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-97a70540">
+<div class="need_container docutils container" id="SNCB-6efa55a9">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__cda__operations">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -718,7 +719,7 @@ html[data-theme="dark"] .score-testcase-result--disabled {
 <tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
 <div class="line"><span><span><div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_diagnostics</span></span></div>
 <div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
-<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/a3dfd360cac1345a2000f0241ac47f239773ba96/score/opensovd-cda/tests/integration.rs#L578">simulator_reads_through_gateway<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
+<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/c50b407d730c2473183695e3b8fbf043acfbbdb8/score/opensovd-cda/tests/integration.rs#L590">simulator_reads_through_gateway<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/diagnostics/requirements/index.html#feat_req__diagnostics__classic_adapter">feat_req__diagnostics__classic_adapter</a></span></span></div>
@@ -738,7 +739,7 @@ ID and the status <code class="docutils literal notranslate"><span class="pre">r
 the status <code class="docutils literal notranslate"><span class="pre">stopped</span></code> and the Stop result when the ECU returns output data, or with HTTP 204 when it
 returns none, and answer later requests for that execution with HTTP 404.</p></li>
 </ul>
-<p>Refines <a class="external_link reference external" href="https://eclipse-opensovd.github.io/classic-diagnostic-adapter/02_requirements/02_sovd.html#req~sovd-api-operations-handling">req~sovd-api-operations-handling</a>.</p>
+<p>Refines <a class="reference internal" href="../upstream/index.html#comp_req__cda__upstream_operations" title="comp_req__cda__upstream_operations"><em class="xref need">Operations Handling (comp_req__cda__upstream_operations)</em></a>.</p>
 </td>
 </tr>
 <tr class="footer row-even"><td class="footer_left" colspan="2"><div class="needs_footer_left line-block">
@@ -755,7 +756,7 @@ returns none, and answer later requests for that execution with HTTP 404.</p></l
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-a9ce2487">
+<div class="need_container docutils container" id="SNCB-d4fe5b05">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__cda__lock_api">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -776,7 +777,7 @@ returns none, and answer later requests for that execution with HTTP 404.</p></l
 <tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
 <div class="line"><span><span><div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_diagnostics</span></span></div>
 <div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Interface</span></span></div>
-<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/a3dfd360cac1345a2000f0241ac47f239773ba96/score/opensovd-cda/tests/integration.rs#L578">simulator_reads_through_gateway<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
+<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/c50b407d730c2473183695e3b8fbf043acfbbdb8/score/opensovd-cda/tests/integration.rs#L590">simulator_reads_through_gateway<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/diagnostics/requirements/index.html#feat_req__diagnostics__classic_adapter">feat_req__diagnostics__classic_adapter</a></span></span></div>
@@ -790,7 +791,7 @@ returns none, and answer later requests for that execution with HTTP 404.</p></l
 <code class="docutils literal notranslate"><span class="pre">POST</span> <span class="pre">/components/{ecu}/locks</span></code> with a lock expiration, answer with the lock’s ID, report the lock as
 owned by that client at <code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/components/{ecu}/locks/{id}</span></code>, and release it at
 <code class="docutils literal notranslate"><span class="pre">DELETE</span> <span class="pre">/components/{ecu}/locks/{id}</span></code>.</p>
-<p>Refines <a class="external_link reference external" href="https://eclipse-opensovd.github.io/classic-diagnostic-adapter/02_requirements/02_sovd.html#req~sovd-api-lock-api">req~sovd-api-lock-api</a>.</p>
+<p>Refines <a class="reference internal" href="../upstream/index.html#comp_req__cda__upstream_lock_api" title="comp_req__cda__upstream_lock_api"><em class="xref need">Lock API (comp_req__cda__upstream_lock_api)</em></a>.</p>
 </td>
 </tr>
 <tr class="footer row-even"><td class="footer_left" colspan="2"><div class="needs_footer_left line-block">
@@ -807,7 +808,7 @@ owned by that client at <code class="docutils literal notranslate"><span class="
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-e361e1bc">
+<div class="need_container docutils container" id="SNCB-6a82f79b">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__cda__lock_enforcement">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -828,7 +829,7 @@ owned by that client at <code class="docutils literal notranslate"><span class="
 <tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
 <div class="line"><span><span><div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_diagnostics</span></span></div>
 <div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
-<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/a3dfd360cac1345a2000f0241ac47f239773ba96/score/opensovd-cda/tests/integration.rs#L578">simulator_reads_through_gateway<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
+<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/c50b407d730c2473183695e3b8fbf043acfbbdb8/score/opensovd-cda/tests/integration.rs#L590">simulator_reads_through_gateway<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/diagnostics/requirements/index.html#feat_req__diagnostics__classic_adapter">feat_req__diagnostics__classic_adapter</a></span></span></div>
@@ -841,7 +842,7 @@ owned by that client at <code class="docutils literal notranslate"><span class="
 <tr class="content row-odd"><td class="content" colspan="6"><p>The classic diagnostic adapter shall reject a write request to an ECU, such as clearing its faults, with
 HTTP 409 and leave the ECU unchanged when no lock is held on the ECU, and shall execute the request when
 the client holds a lock on the ECU.</p>
-<p>Refines <a class="external_link reference external" href="https://eclipse-opensovd.github.io/classic-diagnostic-adapter/02_requirements/02_sovd.html#req~sovd-api-lock-ecu-enforcement">req~sovd-api-lock-ecu-enforcement</a>.</p>
+<p>Refines <a class="reference internal" href="../upstream/index.html#comp_req__cda__upstream_lock_ecu" title="comp_req__cda__upstream_lock_ecu"><em class="xref need">ECU Lock Endpoint Enforcement (comp_req__cda__upstream_lock_ecu)</em></a>.</p>
 </td>
 </tr>
 <tr class="footer row-even"><td class="footer_left" colspan="2"><div class="needs_footer_left line-block">
@@ -858,7 +859,7 @@ the client holds a lock on the ECU.</p>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-8c49b9f5">
+<div class="need_container docutils container" id="SNCB-82ebb9cf">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__cda__resource_mapping">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -879,7 +880,7 @@ the client holds a lock on the ECU.</p>
 <tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
 <div class="line"><span><span><div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_diagnostics</span></span></div>
 <div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Interface</span></span></div>
-<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/a3dfd360cac1345a2000f0241ac47f239773ba96/score/opensovd-cda/tests/integration.rs#L578">simulator_reads_through_gateway<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
+<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/c50b407d730c2473183695e3b8fbf043acfbbdb8/score/opensovd-cda/tests/integration.rs#L590">simulator_reads_through_gateway<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/diagnostics/requirements/index.html#feat_req__diagnostics__classic_adapter">feat_req__diagnostics__classic_adapter</a></span></span></div>
@@ -899,7 +900,7 @@ services of that ECU:</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">/operations/reset</span></code> executions to ECUReset (SID 11<sub>16</sub>),</p></li>
 <li><p>other <code class="docutils literal notranslate"><span class="pre">/operations/{op}</span></code> executions to RoutineControl (SID 31<sub>16</sub>).</p></li>
 </ul>
-<p>Refines <a class="external_link reference external" href="https://eclipse-opensovd.github.io/classic-diagnostic-adapter/02_requirements/02_sovd.html#req~sovd-api-standardized-resource-collection-mapping">req~sovd-api-standardized-resource-collection-mapping</a>.</p>
+<p>Refines <a class="reference internal" href="../upstream/index.html#comp_req__cda__upstream_resource_mapping" title="comp_req__cda__upstream_resource_mapping"><em class="xref need">Standardized Resource Colle... (comp_req__cda__upstream_resource_mapping)</em></a>.</p>
 </td>
 </tr>
 <tr class="footer row-even"><td class="footer_left" colspan="2"><div class="needs_footer_left line-block">
@@ -939,11 +940,11 @@ services of that ECU:</p>
       </div>
     </a>
     <a class="right-next"
-       href="../../fault_lib/index.html"
+       href="../upstream/index.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Fault Library</p>
+        <p class="prev-next-title">CDA Requirements</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>

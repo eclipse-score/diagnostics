@@ -1290,7 +1290,7 @@
   {
     "name": "simulator_reads_through_gateway",
     "file": "score/opensovd-cda/tests/integration.rs",
-    "line": "578",
+    "line": "590",
     "result": "passed",
     "repo_name": "score_diagnostics",
     "hash": "",
@@ -1304,7 +1304,7 @@
   {
     "name": "cda_serves_version_and_components",
     "file": "score/opensovd-cda/tests/integration.rs",
-    "line": "213",
+    "line": "225",
     "result": "passed",
     "repo_name": "score_diagnostics",
     "hash": "",
