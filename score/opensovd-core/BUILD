@@ -132,3 +132,10 @@ filegroup(
     ],
     visibility = ["//:__pkg__"],
 )
+
+# Re-exported so consumers can set Core's build stamp without seeing @opensovd_core.
+alias(
+    name = "gateway_build_stamp",
+    actual = "@opensovd_core//opensovd-cli/gateway:build_stamp",
+    visibility = ["//visibility:public"],
+)
