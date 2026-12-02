@@ -30,6 +30,8 @@ repos:
       - id: detect-private-key
       - id: check-added-large-files
         args: ["--maxkb=150"]
+        # Generated crate-universe lockfiles of Core and CDA.
+        exclude: ^bazel/crates/.*\.lock\.json$
 
   - repo: local
     hooks:

@@ -19,12 +19,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-OVERRIDES = {
-    "classic-diagnostic-adapter",
-    "mbedtls-rs",
-    "opensovd_core",
-    "rules_rust",
-}
+OVERRIDES = {"rules_rust"}
 OVERRIDE_FUNCTIONS = {"git_override", "single_version_override"}
 
 
@@ -74,7 +69,6 @@ def main() -> None:
                 "query",
                 "--registry=https://raw.githubusercontent.com/eclipse-score/bazel_registry/main/",
                 "--registry=https://bcr.bazel.build",
-                "--experimental_isolated_extension_usages",
                 "--lockfile_mode=off",
                 (
                     "set(@score_diagnostics//score/opensovd-core:gateway_files "

@@ -12,23 +12,40 @@
 # *******************************************************************************
 module(name = "score_diagnostics")
 
-bazel_dep(name = "classic-diagnostic-adapter", version = "0.1.0")
+# Core, CDA and mbedtls-rs are fetched as plain source archives, not as Bazel modules, so
+# their pins stay in this module and consumers see only score_diagnostics. Their own
+# MODULE.bazel is not evaluated: the crate universes they declare are repeated below.
+http_archive = use_repo_rule("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
 
 # CDA main. It contains the QNX support (eclipse-opensovd/classic-diagnostic-adapter#779), the
 # requirements_docs export used by //score/opensovd-cda:needs_json (#763) and the crate-universe
 # lockfiles for downstream consumers (#776).
-git_override(
-    module_name = "classic-diagnostic-adapter",
-    commit = "14d785915032e4fffdd57918067ea02bf7b1e88f",
-    remote = "https://github.com/eclipse-opensovd/classic-diagnostic-adapter.git",
+http_archive(
+    name = "classic-diagnostic-adapter",
+    integrity = "sha256-s6GO802dF2ylKCofUTzFta2gbmDxZGSpYeeJqxVlCZw=",
+    strip_prefix = "classic-diagnostic-adapter-14d785915032e4fffdd57918067ea02bf7b1e88f",
+    urls = ["https://github.com/eclipse-opensovd/classic-diagnostic-adapter/archive/14d785915032e4fffdd57918067ea02bf7b1e88f.tar.gz"],
 )
 
-bazel_dep(name = "mbedtls-rs", version = "0.1.0")
-git_override(
-    module_name = "mbedtls-rs",
-    commit = "550462fca12e67d7581085d0417aa11371029c84",
-    remote = "https://github.com/eclipse-opensovd/mbedtls-rs.git",
+http_archive(
+    name = "mbedtls-rs",
+    integrity = "sha256-NQxu0aCvsyG5wTud2ibdFhZJarDChmJeqEVLOLOowQw=",
+    strip_prefix = "mbedtls-rs-550462fca12e67d7581085d0417aa11371029c84",
+    urls = ["https://github.com/eclipse-opensovd/mbedtls-rs/archive/550462fca12e67d7581085d0417aa11371029c84.tar.gz"],
 )
+
+# opensovd-core feat/score-integration, which contains eclipse-opensovd/opensovd-core#304. It includes the
+# embeddable gateway runner, the public mDNS target, the public client, server and shared dependency
+# targets, Client::authorize, Core-owned platform settings for crate dependencies on QNX and
+# Core's own QNX patches of external crates.
+http_archive(
+    name = "opensovd_core",
+    integrity = "sha256-Lp8pB/34/5vbG8B6GH/x0/s2NtAyxbUpwLh0oF0yvfI=",
+    strip_prefix = "opensovd-core-d5627fd163f66496ac0e89a4d0718dd94b78bcc7",
+    urls = ["https://github.com/eclipse-opensovd/opensovd-core/archive/d5627fd163f66496ac0e89a4d0718dd94b78bcc7.tar.gz"],
+)
+
+bazel_dep(name = "bazel_skylib", version = "1.9.2")
 
 # Not used directly. The classic-diagnostic-adapter dependency graph builds glib
 # with rules_foreign_cc; versions before 0.17.0 bootstrap pkg-config from glib
@@ -37,17 +54,127 @@ git_override(
 # As root module this bazel_dep raises the resolved version to at least 0.17.0.
 bazel_dep(name = "rules_foreign_cc", version = "0.17.0")
 bazel_dep(name = "rules_pkg", version = "1.1.0")
-bazel_dep(name = "opensovd_core", version = "0.0.0")
 
-# opensovd-core feat/score-integration, which contains eclipse-opensovd/opensovd-core#304. It includes the
-# embeddable gateway runner, the public mDNS target, the public client, server and shared dependency
-# targets, Client::authorize, Core-owned platform settings for crate dependencies on QNX and
-# Core's own QNX patches of external crates.
-git_override(
-    module_name = "opensovd_core",
-    commit = "d5627fd163f66496ac0e89a4d0718dd94b78bcc7",
-    remote = "https://github.com/eclipse-opensovd/opensovd-core.git",
+# The crate universes of Core, CDA and mbedtls-rs, as declared in their own MODULE.bazel. Keep them in
+# sync when bumping a pin. Each has its own extension identity, so tags such as annotations stay per
+# hub, and its own lockfile here: the upstream lockfiles are pinned for other rules_rust versions and
+# other repository names.
+core_crates = use_extension("//bazel/crates:core_extension.bzl", "crate")
+core_crates.render_config(platforms_template = "@opensovd_core//bazel:{triple}")
+core_crates.annotation(
+    crate = "aws-lc-sys",
+    patch_args = ["-p1"],
+    patches = [
+        "@opensovd_core//:patches/aws-lc-sys/001-qnx-compiler.patch",
+        "@opensovd_core//:patches/aws-lc-sys/002-qnx-aarch64-cpuid.patch",
+    ],
+    version = "=0.47.0",
 )
+core_crates.annotation(
+    crate = "if-addrs",
+    patch_args = ["-p1"],
+    patches = ["@opensovd_core//:patches/if-addrs/001-qnx-platforms.patch"],
+    version = "=0.15.0",
+)
+core_crates.annotation(
+    crate = "libc",
+    patch_args = ["-p1"],
+    patches = ["@opensovd_core//:patches/libc/001-qnx800-target-cfg.patch"],
+    version = "=0.2.191",
+)
+core_crates.annotation(
+    crate = "socket-pktinfo",
+    patch_args = ["-p1"],
+    patches = ["@opensovd_core//:patches/socket-pktinfo/001-qnx-platforms.patch"],
+    version = "=0.4.1",
+)
+core_crates.from_cargo(
+    name = "crate_index",
+    cargo_lockfile = "@opensovd_core//:Cargo.lock",
+    lockfile = "//bazel/crates:core.lock.json",
+    manifests = ["@opensovd_core//:Cargo.toml"],
+    skip_cargo_lockfile_overwrite = True,
+    supported_platform_triples = [
+        "aarch64-apple-darwin",
+        "aarch64-unknown-linux-gnu",
+        "aarch64-unknown-nto-qnx710",
+        "wasm32-unknown-unknown",
+        "wasm32-wasip1",
+        "x86_64-pc-nto-qnx710",
+        "x86_64-pc-windows-msvc",
+        "x86_64-unknown-linux-gnu",
+        "x86_64-unknown-nixos-gnu",
+    ],
+)
+use_repo(core_crates, "crate_index")
+
+cda_crates = use_extension("//bazel/crates:cda_extension.bzl", "crate")
+cda_crates.render_config(platforms_template = "@classic-diagnostic-adapter//bazel:{triple}")
+cda_crates.annotation(
+    crate = "libc",
+    patch_args = ["-p1"],
+    patches = ["@classic-diagnostic-adapter//:patches/libc/001-qnx800-target-cfg.patch"],
+)
+cda_crates.annotation(
+    crate = "memmap2",
+    patch_args = ["-p1"],
+    patches = ["@classic-diagnostic-adapter//:patches/memmap2/001-qnx-posix-advice.patch"],
+    version = "=0.9.12",
+)
+cda_crates.annotation(
+    crate = "linkme-impl",
+    patch_args = ["-p1"],
+    patches = ["@classic-diagnostic-adapter//:patches/linkme-impl/001-qnx-elf.patch"],
+    version = "=0.3.38",
+)
+cda_crates.from_cargo(
+    name = "cda_crates",
+    cargo_lockfile = "@classic-diagnostic-adapter//:Cargo.lock",
+    lockfile = "//bazel/crates:cda.lock.json",
+    manifests = ["@classic-diagnostic-adapter//:Cargo.toml"],
+    skip_cargo_lockfile_overwrite = True,
+    supported_platform_triples = [
+        "aarch64-apple-darwin",
+        "aarch64-unknown-linux-gnu",
+        "aarch64-unknown-nto-qnx710",
+        "wasm32-unknown-unknown",
+        "wasm32-wasip1",
+        "x86_64-pc-nto-qnx710",
+        "x86_64-pc-windows-msvc",
+        "x86_64-unknown-linux-gnu",
+        "x86_64-unknown-nixos-gnu",
+    ],
+)
+use_repo(
+    cda_crates,
+    "cda_crates",
+    cda_ed25519_dalek = "cda_crates__ed25519-dalek-2.2.0",
+)
+
+# Only sd-notify, which CDA's Linux build uses. CDA's CAN transport (tokio-socketcan-isotp, enabled
+# with --define can=true) is left out: CDA points it at its own tokio with override_target_lib, which
+# the lockfile stores as a canonical repository name that only exists while this module is root.
+can_crates = use_extension("//bazel/crates:can_extension.bzl", "crate")
+can_crates.spec(
+    package = "sd-notify",
+    version = "=0.5.0",
+)
+can_crates.from_specs(
+    name = "can_crates",
+    cargo_lockfile = "@classic-diagnostic-adapter//:can-Cargo.lock",
+    lockfile = "//bazel/crates:can.lock.json",
+)
+use_repo(can_crates, "can_crates")
+
+mbedtls_crates = use_extension("//bazel/crates:mbedtls_extension.bzl", "crate")
+mbedtls_crates.from_cargo(
+    name = "mbedtls_crates",
+    cargo_lockfile = "@mbedtls-rs//:Cargo.lock",
+    lockfile = "//bazel/crates:mbedtls.lock.json",
+    manifests = ["@mbedtls-rs//:Cargo.toml"],
+    skip_cargo_lockfile_overwrite = True,
+)
+use_repo(mbedtls_crates, "mbedtls_crates")
 
 bazel_dep(name = "platforms", version = "1.1.0")
 bazel_dep(name = "score_bazel_platforms", version = "1.3.0")
@@ -109,8 +236,9 @@ bazel_dep(name = "googletest", version = "1.17.0.bcr.2", dev_dependency = True)
 # Rust rules for Bazel
 bazel_dep(name = "rules_rust", version = "0.70.0")
 
-# The same rules_rust as reference_integration, so CI here builds what it builds. CDA main asks
-# for rules_rust 0.71.3, which cannot read the compact lockfile that opensovd_core ships.
+# The same rules_rust as reference_integration, so CI here builds what it builds and the lockfiles in
+# bazel/crates are written in the format it reads. The patches only matter in a consumer, where this
+# module is not root; tests/bzlmod_consumer_test.py repeats this override there.
 single_version_override(
     module_name = "rules_rust",
     patch_strip = 1,
@@ -122,9 +250,6 @@ single_version_override(
         # annotation patches against the module that declares them. Drop with the first rules_rust
         # release after 0.75.0.
         "//patches/rules_rust:004-crate-universe-resolve-annotation-patches.patch",
-        # Partial backport of upstream rules_rust 0.74.0 (bazelbuild/rules_rust#4133, read side
-        # only): accept compact lockfiles. Drop with rules_rust >= 0.74.0.
-        "//patches/rules_rust:005-crate-universe-read-compact-lockfiles.patch",
     ],
     version = "0.68.2-score",
 )
