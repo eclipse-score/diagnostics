@@ -27,6 +27,23 @@ http_archive(
     urls = ["https://github.com/eclipse-opensovd/classic-diagnostic-adapter/archive/14d785915032e4fffdd57918067ea02bf7b1e88f.tar.gz"],
 )
 
+# The CDA requirements that docs/components/cda refines, as S-CORE needs in a docs bundle.
+cda_requirements = use_repo_rule("//score/opensovd-cda:cda_requirements.bzl", "cda_requirements")
+
+cda_requirements(
+    name = "cda_requirements",
+    srcs = ["@classic-diagnostic-adapter//:docs/02_requirements/02_sovd.rst"],
+    docs_url = "https://eclipse-opensovd.github.io/classic-diagnostic-adapter",
+    requirements = {
+        "req~sovd-api-faults-endpoint": "comp_req__cda__upstream_faults",
+        "req~sovd-api-http-server-port": "comp_req__cda__upstream_http_port",
+        "req~sovd-api-lock-api": "comp_req__cda__upstream_lock_api",
+        "req~sovd-api-lock-ecu-enforcement": "comp_req__cda__upstream_lock_ecu",
+        "req~sovd-api-operations-handling": "comp_req__cda__upstream_operations",
+        "req~sovd-api-standardized-resource-collection-mapping": "comp_req__cda__upstream_resource_mapping",
+    },
+)
+
 http_archive(
     name = "mbedtls-rs",
     integrity = "sha256-NQxu0aCvsyG5wTud2ibdFhZJarDChmJeqEVLOLOowQw=",
