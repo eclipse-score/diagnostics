@@ -95,6 +95,7 @@ rust_junit_test(
     test = ":integration_test_binary",
     sources = ["tests/integration.rs"],
     data = _INTEGRATION_DATA,
+    env = _INTEGRATION_ENV,
 )
 
 # Runs only with the simulator that tests/ecu_sim_ci.sh provisions, which also runs this target.
@@ -103,6 +104,7 @@ rust_junit_test(
     test = ":simulator_test_binary",
     sources = ["tests/integration.rs"],
     data = _INTEGRATION_DATA,
+    env = _INTEGRATION_ENV,
     tags = ["manual"],
 )
 
