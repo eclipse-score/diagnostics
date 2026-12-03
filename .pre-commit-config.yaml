@@ -82,11 +82,11 @@ repos:
 
   # Ensure every file has a copyright header as per the Eclipse Foundation's requirements
   - repo: https://github.com/eclipse-score/tooling
-    rev: 31ff8eee214e4e97ef8f5cb46e443273515b63ec
+    rev: 5c137bf8103dbad9ab8184aec8cb291c58e41414
     hooks:
       - id: copyright
   - repo: https://github.com/pocc/pre-commit-hooks
-    rev: v1.4.0
+    rev: v1.5.0
     hooks:
       - id: clang-format
         args: ["-i", "--style=file"]
