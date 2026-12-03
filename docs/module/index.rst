@@ -25,8 +25,22 @@ Diagnostics Module
    :safety: QM
    :status: valid
    :maturity: preview
-   :includes: comp__classic_diagnostic_adapter[version==1], comp__fault_lib[version==1], comp__fault_manager[version==1], comp__sovd_gateway[version==1], comp__uds_data_bridge[version==1]
+   :includes: comp__classic_diagnostic_adapter[version==1], comp__sovd_gateway[version==1], comp__uds_data_bridge[version==1]
 
 The diagnostics module provides the S-CORE diagnostic services: the SOVD gateway for testers, the classic
-diagnostic adapter for UDS ECUs, the UDS data bridge, and the fault library and fault manager that collect and
-store diagnostic faults.
+diagnostic adapter for UDS ECUs, and the UDS data bridge. The fault library and the fault manager, which collect
+and store diagnostic faults, are specified in this documentation but not implemented in this repository yet.
+
+Module View
+-----------
+
+.. mod_view_sta:: Diagnostics Module Static View
+   :id: mod_view_sta__module__diagnostics
+   :version: 1
+   :includes: comp__classic_diagnostic_adapter[version==1], comp__sovd_gateway[version==1], comp__uds_data_bridge[version==1]
+
+   .. needarch::
+      :scale: 50
+      :align: center
+
+      {{ draw_module(need(), needs) }}

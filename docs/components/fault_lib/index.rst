@@ -51,7 +51,7 @@ Component
    :id: comp__fault_lib
    :security: YES
    :safety: QM
-   :status: valid
+   :status: invalid
    :version: 1
    :tags: fault_lib
    :belongs_to: feat__diagnostics

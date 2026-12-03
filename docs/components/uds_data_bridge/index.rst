@@ -36,7 +36,8 @@ The UDS data bridge (``//score/opensovd-core:read_did_bridge`` and ``bridge/read
 resources of the :doc:`SOVD gateway <../sovd_gateway/index>` whose values are read from existing C++
 ``ReadDataByIdentifier`` handlers of ``score::mw::diag``.
 
-The UDS data bridge is not part of S-CORE v1.0. Its code is in this repository, but no v1.0 use case depends on it.
+The UDS data bridge is implemented in this repository and built into the SOVD gateway (``//score/opensovd-core:opensovd-gateway``).
+The implementation is a prototype: the gateway serves one example data resource through it, ``application.version``.
 
 Motivation and Rationale
 ========================
