@@ -16,8 +16,8 @@ SPDX-License-Identifier: Apache-2.0
 # S-CORE Diagnostics Module
 
 This repository contains the **S-CORE Diagnostics** module: the SOVD gateway, the classic diagnostic
-adapter integration, the UDS data bridge, and the fault library and fault manager. It uses **C++** and
-**Rust** with **Bazel** as its build system, and provides:
+adapter integration, and the UDS data bridge. The fault library and fault manager are specified but not
+implemented here. It uses **C++** and **Rust** with **Bazel** as its build system, and provides:
 
 - **Build configuration** with Bazel.
 - **Testing** (unit and integration tests).
