@@ -119,11 +119,10 @@ Functional Requirements
    :satisfied_by: comp__fault_lib
 
    The fault library shall relay reports to the diagnostic fault manager over IPC. A report whose send fails
-   with a transient error (transport down, timeout, queue full or rate limited) shall be kept in a retry queue,
-   which drops the oldest report when full. The retry queue shall hold a configurable number of reports, 512 by
-   default. Each report shall be queued separately, so a new report for a fault that already has a queued report
-   is queued as well and is not merged with it. The order in which reports of the same fault are sent is defined
-   by :need:`comp_req__fault_lib__relay_order`.
+   with a transient error (transport down, timeout, queue full or rate limited) shall be kept in a retry queue.
+   The retry queue shall hold a configurable number of reports, 512 by default. Each report shall be queued
+   separately, so a new report for a fault that already has a queued report is queued as well and is not merged
+   with it. The order in which reports of the same fault are sent is defined by :need:`comp_req__fault_lib__relay_order`.
 
 .. comp_req:: Relay Order
    :id: comp_req__fault_lib__relay_order
@@ -140,8 +139,21 @@ Functional Requirements
    new report of a fault that has a report in the retry queue shall be queued behind it and sent only after each
    earlier report of that fault is sent or dropped. For an unordered fault, a new report shall be sent at once and
    queued reports may be sent in any order, so the fault manager may receive reports of that fault in a different
-   order than they were reported. In both modes a full retry queue drops its oldest report, and the remaining
-   reports of an ordered fault keep their order.
+   order than they were reported.
+
+.. comp_req:: Relay Retry Queue Overflow
+   :id: comp_req__fault_lib__relay_queue_overflow
+   :reqtype: Functional
+   :security: NO
+   :safety: QM
+   :derived_from: feat_req__diagnostics__fault_lib, feat_req__diagnostics__fault_manager
+   :status: invalid
+   :version: 1
+   :satisfied_by: comp__fault_lib
+
+   When the retry queue is full, the fault library shall drop the oldest report to make room for a new report.
+   This applies to both ordered and unordered faults; the remaining reports of an ordered fault shall keep their
+   order.
 
 .. comp_req:: Relay Retries
    :id: comp_req__fault_lib__relay_retry
@@ -246,9 +258,11 @@ not tag its tests with requirement IDs yet, so they are listed here instead of b
    * - :need:`comp_req__fault_lib__enabling_conditions`
      - `enabling_condition_status_transitions <https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/tests/integration/src/test_debounce_aging_cycles_ec.rs>`__
    * - :need:`comp_req__fault_lib__relay`
-     - `cache_for_retry_evicts_oldest_when_full <https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/src/fault_lib/src/ipc_worker.rs>`__, `cache_for_retry_adds_to_queue <https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/src/fault_lib/src/ipc_worker.rs>`__, `handle_send_failure_caches_on_transient_error <https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/src/fault_lib/src/ipc_worker.rs>`__, `retry_config_defaults_are_sensible <https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/src/fault_lib/src/ipc_worker.rs>`__
+     - `cache_for_retry_adds_to_queue <https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/src/fault_lib/src/ipc_worker.rs>`__, `handle_send_failure_caches_on_transient_error <https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/src/fault_lib/src/ipc_worker.rs>`__, `retry_config_defaults_are_sensible <https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/src/fault_lib/src/ipc_worker.rs>`__
    * - :need:`comp_req__fault_lib__relay_order`
      - No fault-lib test yet. fault-lib relays all faults unordered and has no ordered mode.
+   * - :need:`comp_req__fault_lib__relay_queue_overflow`
+     - `cache_for_retry_evicts_oldest_when_full <https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/src/fault_lib/src/ipc_worker.rs>`__ (no test covers ordered faults yet)
    * - :need:`comp_req__fault_lib__relay_retry`
      - `backoff_delay_grows_exponentially <https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/src/fault_lib/src/ipc_worker.rs>`__, `process_retries_drops_after_max_retries <https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/src/fault_lib/src/ipc_worker.rs>`__, `retry_config_defaults_are_sensible <https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/src/fault_lib/src/ipc_worker.rs>`__
    * - :need:`comp_req__fault_lib__relay_drop_logging`
