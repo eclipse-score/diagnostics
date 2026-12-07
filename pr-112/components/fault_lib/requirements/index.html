@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Requirements &#8212; Module Template Project  documentation</title>
+    <title>Requirements &#8212; Diagnostics  documentation</title>
   
   
   
@@ -199,13 +199,30 @@
   </a>
 </li>
 
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../fault_manager/index.html">
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../fault_manager/index.html">
     Diagnostic Fault Manager
   </a>
 </li>
 
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../../release_notes/index.html">
+    Release Notes
+  </a>
+</li>
+
+                </ul>
+            </li>
+            
   </ul>
 </nav></div>
       
@@ -362,6 +379,13 @@
   </a>
 </li>
 
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../release_notes/index.html">
+    Release Notes
+  </a>
+</li>
+
   </ul>
 </nav></div>
           
@@ -503,7 +527,7 @@
                   
   <section id="requirements">
 <span id="fault-lib-requirements"></span><h1>Requirements<a class="headerlink" href="#requirements" title="Link to this heading">#</a></h1>
-<div class="need_container docutils container" id="SNCB-0ed894af">
+<div class="need_container docutils container" id="SNCB-db7b16e9">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_document table" id="doc__fault_lib_requirements">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -523,6 +547,7 @@
 </tr>
 <tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
 <div class="line"><span><span><div class="line"><span class="needs_tags"><span class="needs_label">tags: </span><span class="needs_data_container"><span class="needs_data">requirements</span><span class="needs_spacer">, </span><span class="needs_data">fault_lib</span></span></span></div>
+<div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_diagnostics</span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">realizes: <span class="realizes"><span><a class="external_link reference external" href="https://eclipse-score.github.io/process_description//main/process_areas/requirements_engineering/requirements_workproducts.html#wp__requirements_comp">wp__requirements_comp</a></span></span></div>
@@ -549,7 +574,7 @@
 </div>
 <section id="functional-requirements">
 <h2>Functional Requirements<a class="headerlink" href="#functional-requirements" title="Link to this heading">#</a></h2>
-<div class="need_container docutils container" id="SNCB-718f9bf7">
+<div class="need_container docutils container" id="SNCB-1b6d0c83">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__fault_lib__catalog">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -568,7 +593,8 @@
 </td>
 </tr>
 <tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
-<div class="line"><span><span><div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Interface</span></span></div>
+<div class="line"><span><span><div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_diagnostics</span></span></div>
+<div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Interface</span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/diagnostics/requirements/index.html#feat_req__diagnostics__fault_lib_catalog">feat_req__diagnostics__fault_lib_catalog</a></span></span></div>
@@ -578,10 +604,9 @@
 </td>
 <td class="meta" colspan="3"></td>
 </tr>
-<tr class="content row-odd"><td class="content" colspan="6"><p>The fault library shall provide an API for defining and managing component fault catalogs. A fault catalog can be
-loaded from a JSON file on the filesystem, from a JSON string passed by the caller, or constructed programmatically
-using the provided API. A JSON catalog shall conform to the configuration type <code class="docutils literal notranslate"><span class="pre">FaultCatalogConfig</span></code> of the fault
-library.</p></td>
+<tr class="content row-odd"><td class="content" colspan="6"><p>The fault library shall provide an API for defining and managing component fault catalogs. It shall accept a
+fault catalog as a value of the configuration type <code class="docutils literal notranslate"><span class="pre">FaultCatalogConfig</span></code> or constructed programmatically using
+the provided API. It shall not read a fault catalog from the filesystem and shall not parse it from JSON.</p></td>
 </tr>
 <tr class="footer row-even"><td class="footer_left" colspan="2"><div class="needs_footer_left line-block">
 <div class="line"><span><span class="needs-id"><a class="reference internal" href="#comp_req__fault_lib__catalog" title="comp_req__fault_lib__catalog">comp_req__fault_lib__catalog</a></span></span></div>
@@ -597,7 +622,7 @@ library.</p></td>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-ed67eb67">
+<div class="need_container docutils container" id="SNCB-67b1eece">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__fault_lib__catalog_unique_ids">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -616,7 +641,8 @@ library.</p></td>
 </td>
 </tr>
 <tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
-<div class="line"><span><span><div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
+<div class="line"><span><span><div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_diagnostics</span></span></div>
+<div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/diagnostics/requirements/index.html#feat_req__diagnostics__fault_lib_catalog">feat_req__diagnostics__fault_lib_catalog</a></span></span></div>
@@ -642,7 +668,7 @@ library.</p></td>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-b1aabadb">
+<div class="need_container docutils container" id="SNCB-8e8b51af">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__fault_lib__reporting">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -661,7 +687,8 @@ library.</p></td>
 </td>
 </tr>
 <tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
-<div class="line"><span><span><div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
+<div class="line"><span><span><div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_diagnostics</span></span></div>
+<div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/diagnostics/requirements/index.html#feat_req__diagnostics__fault_lib">feat_req__diagnostics__fault_lib</a></span></span></div>
@@ -688,7 +715,7 @@ the report and optional environment data, through a reporter bound once to the f
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-d995b2a2">
+<div class="need_container docutils container" id="SNCB-6dc68457">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__fault_lib__framework_agnostic">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -707,7 +734,8 @@ the report and optional environment data, through a reporter bound once to the f
 </td>
 </tr>
 <tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
-<div class="line"><span><span><div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Non-Functional</span></span></div>
+<div class="line"><span><span><div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_diagnostics</span></span></div>
+<div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Non-Functional</span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/diagnostics/requirements/index.html#feat_req__diagnostics__fault_lib">feat_req__diagnostics__fault_lib</a></span></span></div>
@@ -734,7 +762,7 @@ particularly also concurrently at the same point in time.</p></td>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-da24a686">
+<div class="need_container docutils container" id="SNCB-27d32ca5">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__fault_lib__debounce">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -753,7 +781,8 @@ particularly also concurrently at the same point in time.</p></td>
 </td>
 </tr>
 <tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
-<div class="line"><span><span><div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
+<div class="line"><span><span><div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_diagnostics</span></span></div>
+<div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/diagnostics/requirements/index.html#feat_req__diagnostics__fault_lib_debounce">feat_req__diagnostics__fault_lib_debounce</a></span></span></div>
@@ -780,7 +809,7 @@ fault catalog: a minimum count within a time window, a hold time, and/or an edge
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-8bccbb37">
+<div class="need_container docutils container" id="SNCB-a42d25fa">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__fault_lib__enabling_conditions">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -799,7 +828,8 @@ fault catalog: a minimum count within a time window, a hold time, and/or an edge
 </td>
 </tr>
 <tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
-<div class="line"><span><span><div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
+<div class="line"><span><span><div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_diagnostics</span></span></div>
+<div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/diagnostics/requirements/index.html#feat_req__diagnostics__fault_lib">feat_req__diagnostics__fault_lib</a></span></span></div>
@@ -826,7 +856,7 @@ query it.</p></td>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-c4a028f3">
+<div class="need_container docutils container" id="SNCB-73c21566">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__fault_lib__relay">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -845,7 +875,8 @@ query it.</p></td>
 </td>
 </tr>
 <tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
-<div class="line"><span><span><div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
+<div class="line"><span><span><div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_diagnostics</span></span></div>
+<div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/diagnostics/requirements/index.html#feat_req__diagnostics__fault_lib">feat_req__diagnostics__fault_lib</a>, <a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/diagnostics/requirements/index.html#feat_req__diagnostics__fault_manager">feat_req__diagnostics__fault_manager</a></span></span></div>
@@ -856,11 +887,10 @@ query it.</p></td>
 <td class="meta" colspan="3"></td>
 </tr>
 <tr class="content row-odd"><td class="content" colspan="6"><p>The fault library shall relay reports to the diagnostic fault manager over IPC. A report whose send fails
-with a transient error (transport down, timeout, queue full or rate limited) shall be kept in a retry queue,
-which drops the oldest report when full. The retry queue shall hold a configurable number of reports, 512 by
-default. Each report shall be queued separately, so a new report for a fault that already has a queued report
-is queued as well and is not merged with it. The order in which reports of the same fault are sent is defined
-by <a class="reference internal" href="#comp_req__fault_lib__relay_order" title="comp_req__fault_lib__relay_order"><em class="xref need">Relay Order (comp_req__fault_lib__relay_order)</em></a>.</p></td>
+with a transient error (transport down, timeout, queue full or rate limited) shall be kept in a retry queue.
+The retry queue shall hold a configurable number of reports, 512 by default. Each report shall be queued
+separately, so a new report for a fault that already has a queued report is queued as well and is not merged
+with it. The order in which reports of the same fault are sent is defined by <a class="reference internal" href="#comp_req__fault_lib__relay_order" title="comp_req__fault_lib__relay_order"><em class="xref need">Relay Order (comp_req__fault_lib__relay_order)</em></a>.</p></td>
 </tr>
 <tr class="footer row-even"><td class="footer_left" colspan="2"><div class="needs_footer_left line-block">
 <div class="line"><span><span class="needs-id"><a class="reference internal" href="#comp_req__fault_lib__relay" title="comp_req__fault_lib__relay">comp_req__fault_lib__relay</a></span></span></div>
@@ -876,7 +906,7 @@ by <a class="reference internal" href="#comp_req__fault_lib__relay_order" title=
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-466dca12">
+<div class="need_container docutils container" id="SNCB-045faebb">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__fault_lib__relay_order">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -895,7 +925,8 @@ by <a class="reference internal" href="#comp_req__fault_lib__relay_order" title=
 </td>
 </tr>
 <tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
-<div class="line"><span><span><div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
+<div class="line"><span><span><div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_diagnostics</span></span></div>
+<div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/diagnostics/requirements/index.html#feat_req__diagnostics__fault_lib">feat_req__diagnostics__fault_lib</a>, <a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/diagnostics/requirements/index.html#feat_req__diagnostics__fault_lib_catalog">feat_req__diagnostics__fault_lib_catalog</a>, <a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/diagnostics/requirements/index.html#feat_req__diagnostics__fault_manager">feat_req__diagnostics__fault_manager</a></span></span></div>
@@ -910,8 +941,7 @@ by default. For an ordered fault, the fault library shall send the reports in th
 new report of a fault that has a report in the retry queue shall be queued behind it and sent only after each
 earlier report of that fault is sent or dropped. For an unordered fault, a new report shall be sent at once and
 queued reports may be sent in any order, so the fault manager may receive reports of that fault in a different
-order than they were reported. In both modes a full retry queue drops its oldest report, and the remaining
-reports of an ordered fault keep their order.</p></td>
+order than they were reported.</p></td>
 </tr>
 <tr class="footer row-even"><td class="footer_left" colspan="2"><div class="needs_footer_left line-block">
 <div class="line"><span><span class="needs-id"><a class="reference internal" href="#comp_req__fault_lib__relay_order" title="comp_req__fault_lib__relay_order">comp_req__fault_lib__relay_order</a></span></span></div>
@@ -927,7 +957,54 @@ reports of an ordered fault keep their order.</p></td>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-4f69fbd9">
+<div class="need_container docutils container" id="SNCB-5be3a1be">
+<div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__fault_lib__relay_queue_overflow">
+<tbody>
+<tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
+<div class="line"><span><span class="needs_title"><span class="needs_data">Relay Retry Queue Overflow</span></span></span></div>
+</div>
+</td>
+<td class="head_center" colspan="2"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">invalid</span></span></span></div>
+<div class="line"><span><span class="needs_security"><span class="needs_label">security: </span><span class="needs_data">NO</span></span></span></div>
+<div class="line"><span><span class="needs_safety"><span class="needs_label">safety: </span><span class="needs_data">QM</span></span></span></div>
+</div>
+</td>
+<td class="head_right" colspan="2"><div class="needs_head_right line-block">
+<div class="line"><span><span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span></span></div>
+</div>
+</td>
+</tr>
+<tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
+<div class="line"><span><span><div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_diagnostics</span></span></div>
+<div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
+<div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
+</span></span></div>
+<div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/diagnostics/requirements/index.html#feat_req__diagnostics__fault_lib">feat_req__diagnostics__fault_lib</a>, <a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/diagnostics/requirements/index.html#feat_req__diagnostics__fault_manager">feat_req__diagnostics__fault_manager</a></span></span></div>
+<div class="line">satisfied by: <span class="satisfied_by"><span><a class="reference internal" href="../index.html#comp__fault_lib" title="comp_req__fault_lib__relay_queue_overflow">comp__fault_lib</a></span></span></div>
+</span></div>
+</div>
+</td>
+<td class="meta" colspan="3"></td>
+</tr>
+<tr class="content row-odd"><td class="content" colspan="6"><p>When the retry queue is full, the fault library shall reject a new report and return an error to the reporting
+component. It shall not drop queued reports to make room. This applies to both ordered and unordered faults.</p></td>
+</tr>
+<tr class="footer row-even"><td class="footer_left" colspan="2"><div class="needs_footer_left line-block">
+<div class="line"><span><span class="needs-id"><a class="reference internal" href="#comp_req__fault_lib__relay_queue_overflow" title="comp_req__fault_lib__relay_queue_overflow">comp_req__fault_lib__relay_queue_overflow</a></span></span></div>
+</div>
+</td>
+<td class="footer" colspan="2"><div class="needs_footer line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Component Requirement</span></span></span></div>
+</div>
+</td>
+<td class="footer_right" colspan="2"></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="need_container docutils container" id="SNCB-beab7652">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__fault_lib__relay_retry">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -946,7 +1023,8 @@ reports of an ordered fault keep their order.</p></td>
 </td>
 </tr>
 <tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
-<div class="line"><span><span><div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
+<div class="line"><span><span><div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_diagnostics</span></span></div>
+<div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/diagnostics/requirements/index.html#feat_req__diagnostics__fault_lib">feat_req__diagnostics__fault_lib</a>, <a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/diagnostics/requirements/index.html#feat_req__diagnostics__fault_manager">feat_req__diagnostics__fault_manager</a></span></span></div>
@@ -973,7 +1051,7 @@ doubling from 100 ms up to 5 s, and shall be dropped after the last failed attem
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-ab95eb15">
+<div class="need_container docutils container" id="SNCB-b30a7a54">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__fault_lib__relay_drop_logging">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -992,7 +1070,8 @@ doubling from 100 ms up to 5 s, and shall be dropped after the last failed attem
 </td>
 </tr>
 <tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
-<div class="line"><span><span><div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
+<div class="line"><span><span><div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_diagnostics</span></span></div>
+<div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/diagnostics/requirements/index.html#feat_req__diagnostics__fault_lib">feat_req__diagnostics__fault_lib</a>, <a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/diagnostics/requirements/index.html#feat_req__diagnostics__fault_manager">feat_req__diagnostics__fault_manager</a></span></span></div>
@@ -1002,8 +1081,8 @@ doubling from 100 ms up to 5 s, and shall be dropped after the last failed attem
 </td>
 <td class="meta" colspan="3"></td>
 </tr>
-<tr class="content row-odd"><td class="content" colspan="6"><p>The fault library shall log each report it drops, whether the retry queue evicts it, its retries are exhausted,
-or its send fails with an error that is not transient.</p></td>
+<tr class="content row-odd"><td class="content" colspan="6"><p>The fault library shall log each report it drops, whether its retries are exhausted or its send fails with an
+error that is not transient.</p></td>
 </tr>
 <tr class="footer row-even"><td class="footer_left" colspan="2"><div class="needs_footer_left line-block">
 <div class="line"><span><span class="needs-id"><a class="reference internal" href="#comp_req__fault_lib__relay_drop_logging" title="comp_req__fault_lib__relay_drop_logging">comp_req__fault_lib__relay_drop_logging</a></span></span></div>
@@ -1019,7 +1098,7 @@ or its send fails with an error that is not transient.</p></td>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-0d4cef9b">
+<div class="need_container docutils container" id="SNCB-75f3c833">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__fault_lib__relay_permanent_error">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -1038,7 +1117,8 @@ or its send fails with an error that is not transient.</p></td>
 </td>
 </tr>
 <tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
-<div class="line"><span><span><div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
+<div class="line"><span><span><div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_diagnostics</span></span></div>
+<div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/diagnostics/requirements/index.html#feat_req__diagnostics__fault_lib">feat_req__diagnostics__fault_lib</a>, <a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/diagnostics/requirements/index.html#feat_req__diagnostics__fault_manager">feat_req__diagnostics__fault_manager</a></span></span></div>
@@ -1064,7 +1144,7 @@ or its send fails with an error that is not transient.</p></td>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-a9dd5101">
+<div class="need_container docutils container" id="SNCB-f17e96fb">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__fault_lib__relay_success">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -1083,7 +1163,8 @@ or its send fails with an error that is not transient.</p></td>
 </td>
 </tr>
 <tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
-<div class="line"><span><span><div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
+<div class="line"><span><span><div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_diagnostics</span></span></div>
+<div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/diagnostics/requirements/index.html#feat_req__diagnostics__fault_lib">feat_req__diagnostics__fault_lib</a>, <a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/diagnostics/requirements/index.html#feat_req__diagnostics__fault_manager">feat_req__diagnostics__fault_manager</a></span></span></div>
@@ -1110,7 +1191,7 @@ fault manager.</p></td>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-9583bc8f">
+<div class="need_container docutils container" id="SNCB-6bea37c0">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__fault_lib__report_errors">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -1129,7 +1210,8 @@ fault manager.</p></td>
 </td>
 </tr>
 <tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
-<div class="line"><span><span><div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
+<div class="line"><span><span><div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_diagnostics</span></span></div>
+<div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/diagnostics/requirements/index.html#feat_req__diagnostics__fault_lib">feat_req__diagnostics__fault_lib</a></span></span></div>
@@ -1159,7 +1241,7 @@ queued.</p></td>
 </section>
 <section id="assumptions-of-use-aou">
 <h2>Assumptions of Use (AoU)<a class="headerlink" href="#assumptions-of-use-aou" title="Link to this heading">#</a></h2>
-<div class="need_container docutils container" id="SNCB-2d870c42">
+<div class="need_container docutils container" id="SNCB-8bfc746c">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_aou_req table" id="aou_req__fault_lib__fault_ids">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -1178,7 +1260,8 @@ queued.</p></td>
 </td>
 </tr>
 <tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
-<div class="line"><span><span><div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Non-Functional</span></span></div>
+<div class="line"><span><span><div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_diagnostics</span></span></div>
+<div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Non-Functional</span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span></span></div>
@@ -1191,6 +1274,51 @@ shall use only ASCII in text fault IDs and environment data.</p></td>
 </tr>
 <tr class="footer row-even"><td class="footer_left" colspan="2"><div class="needs_footer_left line-block">
 <div class="line"><span><span class="needs-id"><a class="reference internal" href="#aou_req__fault_lib__fault_ids" title="aou_req__fault_lib__fault_ids">aou_req__fault_lib__fault_ids</a></span></span></div>
+</div>
+</td>
+<td class="footer" colspan="2"><div class="needs_footer line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Assumption of Use Requirement</span></span></span></div>
+</div>
+</td>
+<td class="footer_right" colspan="2"></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="need_container docutils container" id="SNCB-4af393c6">
+<div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_aou_req table" id="aou_req__fault_lib__catalog_loading">
+<tbody>
+<tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
+<div class="line"><span><span class="needs_title"><span class="needs_data">Fault Catalog Loading</span></span></span></div>
+</div>
+</td>
+<td class="head_center" colspan="2"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">invalid</span></span></span></div>
+<div class="line"><span><span class="needs_security"><span class="needs_label">security: </span><span class="needs_data">NO</span></span></span></div>
+<div class="line"><span><span class="needs_safety"><span class="needs_label">safety: </span><span class="needs_data">QM</span></span></span></div>
+</div>
+</td>
+<td class="head_right" colspan="2"><div class="needs_head_right line-block">
+<div class="line"><span><span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span></span></div>
+</div>
+</td>
+</tr>
+<tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
+<div class="line"><span><span><div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_diagnostics</span></span></div>
+<div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Non-Functional</span></span></div>
+<div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
+</span></span></div>
+<div class="line"><span></span></div>
+</div>
+</td>
+<td class="meta" colspan="3"></td>
+</tr>
+<tr class="content row-odd"><td class="content" colspan="6"><p>The user of the fault library shall read and parse a stored fault catalog and pass it to the fault library as a
+<code class="docutils literal notranslate"><span class="pre">FaultCatalogConfig</span></code> value.</p></td>
+</tr>
+<tr class="footer row-even"><td class="footer_left" colspan="2"><div class="needs_footer_left line-block">
+<div class="line"><span><span class="needs-id"><a class="reference internal" href="#aou_req__fault_lib__catalog_loading" title="aou_req__fault_lib__catalog_loading">aou_req__fault_lib__catalog_loading</a></span></span></div>
 </div>
 </td>
 <td class="footer" colspan="2"><div class="needs_footer line-block">
@@ -1220,7 +1348,7 @@ not tag its tests with requirement IDs yet, so they are listed here instead of b
 </thead>
 <tbody>
 <tr class="row-even"><td><p><a class="reference internal" href="#comp_req__fault_lib__catalog" title="comp_req__fault_lib__catalog"><em class="xref need">Component Fault Catalog (comp_req__fault_lib__catalog)</em></a></p></td>
-<td><p><a class="reference external" href="https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/tests/integration/src/test_json_catalog.rs">json_file_catalog_e2e</a>, <a class="reference external" href="https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/tests/integration/src/test_json_catalog.rs">json_string_with_debounce_and_reset</a></p></td>
+<td><p>No fault-lib test yet. fault-lib still loads catalogs from JSON files and strings.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#comp_req__fault_lib__catalog_unique_ids" title="comp_req__fault_lib__catalog_unique_ids"><em class="xref need">Unique Fault IDs in a Catalog (comp_req__fault_lib__catalog_unique_ids)</em></a></p></td>
 <td><p><a class="reference external" href="https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/src/common/src/catalog.rs">duplicate_fault_id_returns_error</a>, <a class="reference external" href="https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/tests/integration/src/test_error_paths.rs">catalog_builder_rejects_duplicate_text_fault_id</a></p></td>
@@ -1238,27 +1366,30 @@ not tag its tests with requirement IDs yet, so they are listed here instead of b
 <td><p><a class="reference external" href="https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/tests/integration/src/test_debounce_aging_cycles_ec.rs">enabling_condition_status_transitions</a></p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#comp_req__fault_lib__relay" title="comp_req__fault_lib__relay"><em class="xref need">Relay to the Fault Manager (comp_req__fault_lib__relay)</em></a></p></td>
-<td><p><a class="reference external" href="https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/src/fault_lib/src/ipc_worker.rs">cache_for_retry_evicts_oldest_when_full</a>, <a class="reference external" href="https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/src/fault_lib/src/ipc_worker.rs">cache_for_retry_adds_to_queue</a>, <a class="reference external" href="https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/src/fault_lib/src/ipc_worker.rs">handle_send_failure_caches_on_transient_error</a>, <a class="reference external" href="https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/src/fault_lib/src/ipc_worker.rs">retry_config_defaults_are_sensible</a></p></td>
+<td><p><a class="reference external" href="https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/src/fault_lib/src/ipc_worker.rs">cache_for_retry_adds_to_queue</a>, <a class="reference external" href="https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/src/fault_lib/src/ipc_worker.rs">handle_send_failure_caches_on_transient_error</a>, <a class="reference external" href="https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/src/fault_lib/src/ipc_worker.rs">retry_config_defaults_are_sensible</a></p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#comp_req__fault_lib__relay_order" title="comp_req__fault_lib__relay_order"><em class="xref need">Relay Order (comp_req__fault_lib__relay_order)</em></a></p></td>
 <td><p>No fault-lib test yet. fault-lib relays all faults unordered and has no ordered mode.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#comp_req__fault_lib__relay_retry" title="comp_req__fault_lib__relay_retry"><em class="xref need">Relay Retries (comp_req__fault_lib__relay_retry)</em></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#comp_req__fault_lib__relay_queue_overflow" title="comp_req__fault_lib__relay_queue_overflow"><em class="xref need">Relay Retry Queue Overflow (comp_req__fault_lib__relay_queue_overflow)</em></a></p></td>
+<td><p>No fault-lib test yet. fault-lib drops the oldest report when the retry queue is full.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#comp_req__fault_lib__relay_retry" title="comp_req__fault_lib__relay_retry"><em class="xref need">Relay Retries (comp_req__fault_lib__relay_retry)</em></a></p></td>
 <td><p><a class="reference external" href="https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/src/fault_lib/src/ipc_worker.rs">backoff_delay_grows_exponentially</a>, <a class="reference external" href="https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/src/fault_lib/src/ipc_worker.rs">process_retries_drops_after_max_retries</a>, <a class="reference external" href="https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/src/fault_lib/src/ipc_worker.rs">retry_config_defaults_are_sensible</a></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#comp_req__fault_lib__relay_drop_logging" title="comp_req__fault_lib__relay_drop_logging"><em class="xref need">Relay Drop Logging (comp_req__fault_lib__relay_drop_logging)</em></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#comp_req__fault_lib__relay_drop_logging" title="comp_req__fault_lib__relay_drop_logging"><em class="xref need">Relay Drop Logging (comp_req__fault_lib__relay_drop_logging)</em></a></p></td>
 <td><p>No fault-lib test checks the log entries yet.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#comp_req__fault_lib__relay_permanent_error" title="comp_req__fault_lib__relay_permanent_error"><em class="xref need">Relay Permanent Errors (comp_req__fault_lib__relay_permanent_error)</em></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#comp_req__fault_lib__relay_permanent_error" title="comp_req__fault_lib__relay_permanent_error"><em class="xref need">Relay Permanent Errors (comp_req__fault_lib__relay_permanent_error)</em></a></p></td>
 <td><p><a class="reference external" href="https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/src/fault_lib/src/ipc_worker.rs">handle_send_failure_drops_on_permanent_error</a>, <a class="reference external" href="https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/src/fault_lib/src/ipc_worker.rs">permanent_errors_classified_correctly</a></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#comp_req__fault_lib__relay_success" title="comp_req__fault_lib__relay_success"><em class="xref need">Relay Acknowledgement (comp_req__fault_lib__relay_success)</em></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#comp_req__fault_lib__relay_success" title="comp_req__fault_lib__relay_success"><em class="xref need">Relay Acknowledgement (comp_req__fault_lib__relay_success)</em></a></p></td>
 <td><p><a class="reference external" href="https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/src/fault_lib/src/ipc_worker.rs">process_retries_succeeds_on_first_retry</a> (checks removal from the queue on success; no test covers the missing acknowledgement wait)</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#comp_req__fault_lib__report_errors" title="comp_req__fault_lib__report_errors"><em class="xref need">Reporting Errors (comp_req__fault_lib__report_errors)</em></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#comp_req__fault_lib__report_errors" title="comp_req__fault_lib__report_errors"><em class="xref need">Reporting Errors (comp_req__fault_lib__report_errors)</em></a></p></td>
 <td><p><a class="reference external" href="https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/src/fault_lib/src/reporter.rs">req2_sink_error_propagates_to_caller</a>, <a class="reference external" href="https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/src/fault_lib/src/reporter.rs">publish_fail</a></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#aou_req__fault_lib__fault_ids" title="aou_req__fault_lib__fault_ids"><em class="xref need">Fault IDs (aou_req__fault_lib__fault_ids)</em></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#aou_req__fault_lib__fault_ids" title="aou_req__fault_lib__fault_ids"><em class="xref need">Fault IDs (aou_req__fault_lib__fault_ids)</em></a></p></td>
 <td><p><a class="reference external" href="https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/tests/integration/src/test_boundary_values.rs">unicode_in_text_fault_id_rejected</a>, <a class="reference external" href="https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/tests/integration/src/test_boundary_values.rs">unicode_in_env_data_rejected</a></p></td>
 </tr>
 </tbody>
