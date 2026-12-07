@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>UDS Data Bridge &#8212; Module Template Project  documentation</title>
+    <title>UDS Data Bridge &#8212; Diagnostics  documentation</title>
   
   
   
@@ -199,13 +199,30 @@
   </a>
 </li>
 
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../fault_manager/index.html">
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../fault_manager/index.html">
     Diagnostic Fault Manager
   </a>
 </li>
 
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../release_notes/index.html">
+    Release Notes
+  </a>
+</li>
+
+                </ul>
+            </li>
+            
   </ul>
 </nav></div>
       
@@ -362,6 +379,13 @@
   </a>
 </li>
 
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../release_notes/index.html">
+    Release Notes
+  </a>
+</li>
+
   </ul>
 </nav></div>
           
@@ -500,7 +524,7 @@
                   
   <section id="uds-data-bridge">
 <h1>UDS Data Bridge<a class="headerlink" href="#uds-data-bridge" title="Link to this heading">#</a></h1>
-<div class="need_container docutils container" id="SNCB-df57af5a">
+<div class="need_container docutils container" id="SNCB-70c0bc65">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_document table" id="doc__uds_data_bridge">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -552,7 +576,8 @@
 <p>The UDS data bridge (<code class="docutils literal notranslate"><span class="pre">//score/opensovd-core:read_did_bridge</span></code> and <code class="docutils literal notranslate"><span class="pre">bridge/read_did.rs</span></code>) provides SOVD data
 resources of the <a class="reference internal" href="../sovd_gateway/index.html"><span class="doc">SOVD gateway</span></a> whose values are read from existing C++
 <code class="docutils literal notranslate"><span class="pre">ReadDataByIdentifier</span></code> handlers of <code class="docutils literal notranslate"><span class="pre">score::mw::diag</span></code>.</p>
-<p>The UDS data bridge is not part of S-CORE v1.0. Its code is in this repository, but no v1.0 use case depends on it.</p>
+<p>The UDS data bridge is implemented in this repository and built into the SOVD gateway (<code class="docutils literal notranslate"><span class="pre">//score/opensovd-core:opensovd-gateway</span></code>).
+The implementation is a prototype: the gateway serves one example data resource through it, <code class="docutils literal notranslate"><span class="pre">application.version</span></code>.</p>
 </section>
 <section id="motivation-and-rationale">
 <h2>Motivation and Rationale<a class="headerlink" href="#motivation-and-rationale" title="Link to this heading">#</a></h2>
@@ -561,7 +586,7 @@ without a second implementation (<a class="external_link reference external" hre
 </section>
 <section id="component">
 <h2>Component<a class="headerlink" href="#component" title="Link to this heading">#</a></h2>
-<div class="need_container docutils container" id="SNCB-8eb44999">
+<div class="need_container docutils container" id="SNCB-260ee0e9">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp table" id="comp__uds_data_bridge">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -586,7 +611,7 @@ without a second implementation (<a class="external_link reference external" hre
 </span></span></div>
 <div class="line"><span><div class="line">belongs to: <span class="belongs_to"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/diagnostics/architecture/index.html#feat__diagnostics">feat__diagnostics</a></span></span></div>
 <div class="line">satisfies: <span class="satisfied_by"><span><a class="reference internal" href="requirements/index.html#comp_req__uds_data_bridge__non_blocking_reads" title="comp__uds_data_bridge">comp_req__uds_data_bridge__non_blocking_reads</a>, <a class="reference internal" href="requirements/index.html#comp_req__uds_data_bridge__nrc_errors" title="comp__uds_data_bridge">comp_req__uds_data_bridge__nrc_errors</a>, <a class="reference internal" href="requirements/index.html#comp_req__uds_data_bridge__octet_stream_data" title="comp__uds_data_bridge">comp_req__uds_data_bridge__octet_stream_data</a>, <a class="reference internal" href="requirements/index.html#comp_req__uds_data_bridge__read_admission" title="comp__uds_data_bridge">comp_req__uds_data_bridge__read_admission</a>, <a class="reference internal" href="requirements/index.html#comp_req__uds_data_bridge__read_handlers" title="comp__uds_data_bridge">comp_req__uds_data_bridge__read_handlers</a>, <a class="reference internal" href="requirements/index.html#comp_req__uds_data_bridge__read_timeout" title="comp__uds_data_bridge">comp_req__uds_data_bridge__read_timeout</a>, <a class="reference internal" href="requirements/index.html#comp_req__uds_data_bridge__utf8_data" title="comp__uds_data_bridge">comp_req__uds_data_bridge__utf8_data</a></span></span></div>
-<div class="line">included by: <span class="includes"><span><a class="reference internal" href="../../module/index.html#mod__diagnostics" title="comp__uds_data_bridge">mod__diagnostics</a></span></span></div>
+<div class="line">included by: <span class="includes"><span><a class="reference internal" href="../../module/index.html#mod__diagnostics" title="comp__uds_data_bridge">mod__diagnostics</a>, <a class="reference internal" href="../../module/index.html#mod_view_sta__module__diagnostics" title="comp__uds_data_bridge">mod_view_sta__module__diagnostics</a></span></span></div>
 </span></div>
 </div>
 </td>
