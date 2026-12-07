@@ -105,9 +105,9 @@ Functional Requirements
    :version: 1
    :satisfied_by: comp__uds_data_bridge
 
-   The UDS data bridge shall answer a read with an error, without calling the UDS handler, while the number of
-   reads of that handler that are outstanding has reached the configured limit. The limit shall be configurable,
-   with 8 as the default.
+   The UDS data bridge shall reject a read request with an error, without invoking the UDS handler, if the number
+   of outstanding reads for that handler has reached the configured limit. The limit shall be configurable and
+   shall default to 8.
 
 Non-Functional Requirements
 ===========================
