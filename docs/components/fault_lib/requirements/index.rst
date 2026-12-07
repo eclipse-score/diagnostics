@@ -151,9 +151,8 @@ Functional Requirements
    :version: 1
    :satisfied_by: comp__fault_lib
 
-   When the retry queue is full, the fault library shall drop the oldest report to make room for a new report.
-   This applies to both ordered and unordered faults; the remaining reports of an ordered fault shall keep their
-   order.
+   When the retry queue is full, the fault library shall reject a new report and return an error to the reporting
+   component. It shall not drop queued reports to make room. This applies to both ordered and unordered faults.
 
 .. comp_req:: Relay Retries
    :id: comp_req__fault_lib__relay_retry
@@ -178,8 +177,8 @@ Functional Requirements
    :version: 1
    :satisfied_by: comp__fault_lib
 
-   The fault library shall log each report it drops, whether the retry queue evicts it, its retries are exhausted,
-   or its send fails with an error that is not transient.
+   The fault library shall log each report it drops, whether its retries are exhausted or its send fails with an
+   error that is not transient.
 
 .. comp_req:: Relay Permanent Errors
    :id: comp_req__fault_lib__relay_permanent_error
@@ -262,7 +261,7 @@ not tag its tests with requirement IDs yet, so they are listed here instead of b
    * - :need:`comp_req__fault_lib__relay_order`
      - No fault-lib test yet. fault-lib relays all faults unordered and has no ordered mode.
    * - :need:`comp_req__fault_lib__relay_queue_overflow`
-     - `cache_for_retry_evicts_oldest_when_full <https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/src/fault_lib/src/ipc_worker.rs>`__ (no test covers ordered faults yet)
+     - No fault-lib test yet. fault-lib drops the oldest report when the retry queue is full.
    * - :need:`comp_req__fault_lib__relay_retry`
      - `backoff_delay_grows_exponentially <https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/src/fault_lib/src/ipc_worker.rs>`__, `process_retries_drops_after_max_retries <https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/src/fault_lib/src/ipc_worker.rs>`__, `retry_config_defaults_are_sensible <https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/src/fault_lib/src/ipc_worker.rs>`__
    * - :need:`comp_req__fault_lib__relay_drop_logging`
