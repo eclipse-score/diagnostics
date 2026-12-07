@@ -39,10 +39,9 @@ Functional Requirements
    :version: 1
    :satisfied_by: comp__fault_lib
 
-   The fault library shall provide an API for defining and managing component fault catalogs. A fault catalog can be
-   loaded from a JSON file on the filesystem, from a JSON string passed by the caller, or constructed programmatically
-   using the provided API. A JSON catalog shall conform to the configuration type ``FaultCatalogConfig`` of the fault
-   library.
+   The fault library shall provide an API for defining and managing component fault catalogs. It shall accept a
+   fault catalog as a value of the configuration type ``FaultCatalogConfig`` or constructed programmatically using
+   the provided API. It shall not read a fault catalog from the filesystem and shall not parse it from JSON.
 
 .. comp_req:: Unique Fault IDs in a Catalog
    :id: comp_req__fault_lib__catalog_unique_ids
@@ -232,6 +231,17 @@ Assumptions of Use (AoU)
    The integrator shall give the faults of a component's catalog IDs that are unique within that catalog and
    shall use only ASCII in text fault IDs and environment data.
 
+.. aou_req:: Fault Catalog Loading
+   :id: aou_req__fault_lib__catalog_loading
+   :reqtype: Non-Functional
+   :security: NO
+   :safety: QM
+   :status: invalid
+   :version: 1
+
+   The user of the fault library shall read and parse a stored fault catalog and pass it to the fault library as a
+   ``FaultCatalogConfig`` value.
+
 Verification
 ============
 
@@ -245,7 +255,7 @@ not tag its tests with requirement IDs yet, so they are listed here instead of b
    * - Requirement
      - Tests in fault-lib
    * - :need:`comp_req__fault_lib__catalog`
-     - `json_file_catalog_e2e <https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/tests/integration/src/test_json_catalog.rs>`__, `json_string_with_debounce_and_reset <https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/tests/integration/src/test_json_catalog.rs>`__
+     - No fault-lib test yet. fault-lib still loads catalogs from JSON files and strings.
    * - :need:`comp_req__fault_lib__catalog_unique_ids`
      - `duplicate_fault_id_returns_error <https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/src/common/src/catalog.rs>`__, `catalog_builder_rejects_duplicate_text_fault_id <https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/tests/integration/src/test_error_paths.rs>`__
    * - :need:`comp_req__fault_lib__reporting`
