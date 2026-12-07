@@ -86,6 +86,7 @@ Module
    :maxdepth: 1
 
    module/index
+   module/platform_integration
 
 Components
 ----------
