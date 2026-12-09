@@ -24,7 +24,7 @@ permissions:
 
 jobs:
   license-check:
-    uses: eclipse-score/cicd-workflows/.github/workflows/license-check.yml@37eaadadfefc263d94a858d25665735659e916fa
+    uses: eclipse-score/cicd-workflows/.github/workflows/license-check.yml@ace627933d0924894a3d066254f25d099732612e # license-check/v0.0.0
     with:
       repo-url: "${{ github.server_url }}/${{ github.repository }}"
     secrets:
