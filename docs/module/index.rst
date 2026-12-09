@@ -31,6 +31,8 @@ The diagnostics module provides the S-CORE diagnostic services: the SOVD gateway
 diagnostic adapter for UDS ECUs, and the UDS data bridge. The fault library and the fault manager, which collect
 and store diagnostic faults, are specified in this documentation but not implemented in this repository yet.
 
+For deployment and a Raspberry Pi walkthrough, see :doc:`platform_integration`.
+
 Module View
 -----------
 
