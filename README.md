@@ -13,14 +13,15 @@ SPDX-License-Identifier: Apache-2.0
 *******************************************************************************
 -->
 
-# C++ & Rust Bazel Template Repository
+# S-CORE Diagnostics Module
 
-This repository serves as a **template** for setting up **C++ and Rust projects** using **Bazel**.
-It provides a **standardized project structure**, ensuring best practices for:
+This repository contains the **S-CORE Diagnostics** module: the SOVD gateway, the classic diagnostic
+adapter integration, and the UDS data bridge. The fault library and fault manager are specified but not
+implemented here. It uses **C++** and **Rust** with **Bazel** as its build system, and provides:
 
 - **Build configuration** with Bazel.
 - **Testing** (unit and integration tests).
-- **Documentation** setup.
+- **Documentation** built with Sphinx (docs-as-code).
 - **CI/CD workflows**.
 - **Development environment** configuration.
 
@@ -31,15 +32,14 @@ It provides a **standardized project structure**, ensuring best practices for:
 | File/Folder                         | Description                                       |
 | ----------------------------------- | ------------------------------------------------- |
 | `README.md`                         | Short description & build instructions            |
-| `src/`                              | Source files for the module                       |
-| `tests/`                            | Unit tests (UT) and integration tests (IT)        |
+| `score/`                            | Components of the module                          |
+| `tests/`                            | Module-level tests                                |
 | `examples/`                         | Example files used for guidance                   |
-| `docs/`                             | Documentation (Doxygen for C++ / mdBook for Rust) |
+| `docs/`                             | Documentation (Sphinx, docs-as-code)              |
 | `.github/workflows/`                | CI/CD pipelines                                   |
-| `.vscode/`                          | Recommended VS Code settings                      |
 | `.bazelrc`, `MODULE.bazel`, `BUILD` | Bazel configuration & settings                    |
 | `project_config.bzl`                | Project-specific metadata for Bazel macros        |
-| `LICENSE.md`                        | Licensing information                             |
+| `LICENSE`                           | Licensing information                             |
 | `CONTRIBUTION.md`                   | Contribution guidelines                           |
 
 ---
@@ -49,39 +49,25 @@ It provides a **standardized project structure**, ensuring best practices for:
 ### 1️⃣ Clone the Repository
 
 ```sh
-git clone https://github.com/eclipse-score/YOUR_PROJECT.git
-cd YOUR_PROJECT
+git clone https://github.com/eclipse-score/diagnostics.git
+cd diagnostics
 ```
 
-### 2️⃣ Build the Examples of module
+### 2️⃣ Build the Module
 
-> DISCLAIMER: Depending what module implements, it's possible that different
-> configuration flags needs to be set on command line.
-
-To build all targets of the module the following command can be used:
+To build the module and its examples, the following command can be used:
 
 ```sh
-bazel build //src/...
+bazel build --config=score_diag_x86_64_linux //examples/... //tests/... //score/...
 ```
 
-This command will instruct Bazel to build all targets that are under Bazel
-package `src/`. The ideal solution is to provide single target that builds
-artifacts, for example:
-
-```sh
-bazel build //src/<module_name>:release_artifacts
-```
-
-where `:release_artifacts` is filegroup target that collects all release
-artifacts of the module.
-
-> NOTE: This is just proposal, the final decision is on module maintainer how
-> the module code needs to be built.
+The `score_diag_x86_64_linux` configuration is described in
+[Toolchain Architecture](#-toolchain-architecture).
 
 ### 3️⃣ Run Tests
 
 ```sh
-bazel test //tests/...
+bazel test --config=score_diag_x86_64_linux //examples/... //tests/... //score/...
 ```
 
 ---
@@ -125,7 +111,11 @@ test-specific review. Alert counts are not counts of confirmed defects.
 
 ## 📖 Documentation
 
-- A **centralized docs structure** is planned.
+- The documentation is in `docs/` and is built with Sphinx (docs-as-code):
+
+```sh
+bazel build //:docs
+```
 
 ---
 
