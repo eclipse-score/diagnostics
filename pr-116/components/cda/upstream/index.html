@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>CDA Requirements &#8212; Module Template Project  documentation</title>
+    <title>CDA Requirements &#8212; Diagnostics  documentation</title>
   
   
   
@@ -173,6 +173,13 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../module/platform_integration.html">
+    Platform integration
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="../../sovd_gateway/index.html">
     SOVD Gateway
   </a>
@@ -192,20 +199,37 @@
   </a>
 </li>
 
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../fault_lib/index.html">
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../fault_lib/index.html">
     Fault Library
   </a>
 </li>
 
 
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../fault_manager/index.html">
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../fault_manager/index.html">
     Diagnostic Fault Manager
   </a>
 </li>
 
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../../release_notes/index.html">
+    Release Notes
+  </a>
+</li>
+
+                </ul>
+            </li>
+            
   </ul>
 </nav></div>
       
@@ -325,6 +349,13 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../module/platform_integration.html">
+    Platform integration
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="../../sovd_gateway/index.html">
     SOVD Gateway
   </a>
@@ -355,6 +386,13 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../fault_manager/index.html">
     Diagnostic Fault Manager
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../release_notes/index.html">
+    Release Notes
   </a>
 </li>
 
@@ -503,7 +541,7 @@
 <p>Requirements of the Eclipse OpenSOVD classic diagnostic adapter (CDA) that the component
 requirements of the CDA refine. They are taken from the pinned CDA sources; each one links to
 its upstream requirement.</p>
-<div class="need_container docutils container" id="SNCB-fa3d99d7">
+<div class="need_container docutils container" id="SNCB-21f25a5f">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__cda__upstream_faults">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -550,7 +588,7 @@ its upstream requirement.</p>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-7ddc608c">
+<div class="need_container docutils container" id="SNCB-194c4857">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__cda__upstream_http_port">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -597,7 +635,7 @@ its upstream requirement.</p>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-325bba31">
+<div class="need_container docutils container" id="SNCB-6b5cecd2">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__cda__upstream_lock_api">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -734,7 +772,7 @@ ensures consistent lock management regardless of the diagnostic entity type.</p>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-ee0daeb0">
+<div class="need_container docutils container" id="SNCB-eed8253b">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__cda__upstream_lock_ecu">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -848,7 +886,7 @@ read operation can cause failures.</p>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-ba54db1e">
+<div class="need_container docutils container" id="SNCB-c3f47492">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__cda__upstream_operations">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -950,7 +988,7 @@ only be partial definitions (e.g. only Stop). For this use case the extension <c
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-0abfbd0e">
+<div class="need_container docutils container" id="SNCB-7917774c">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__cda__upstream_resource_mapping">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">

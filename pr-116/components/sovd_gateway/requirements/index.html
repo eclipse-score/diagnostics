@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Requirements &#8212; Module Template Project  documentation</title>
+    <title>Requirements &#8212; Diagnostics  documentation</title>
   
   
   
@@ -172,6 +172,13 @@
 </li>
 
 
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../module/platform_integration.html">
+    Platform integration
+  </a>
+</li>
+
+
 <li class="nav-item current active">
   <a class="nav-link nav-internal" href="../index.html">
     SOVD Gateway
@@ -192,20 +199,37 @@
   </a>
 </li>
 
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../fault_lib/index.html">
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../fault_lib/index.html">
     Fault Library
   </a>
 </li>
 
 
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../fault_manager/index.html">
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../fault_manager/index.html">
     Diagnostic Fault Manager
   </a>
 </li>
 
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../../release_notes/index.html">
+    Release Notes
+  </a>
+</li>
+
+                </ul>
+            </li>
+            
   </ul>
 </nav></div>
       
@@ -328,6 +352,13 @@
 </li>
 
 
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../module/platform_integration.html">
+    Platform integration
+  </a>
+</li>
+
+
 <li class="nav-item current active">
   <a class="nav-link nav-internal" href="../index.html">
     SOVD Gateway
@@ -359,6 +390,13 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../fault_manager/index.html">
     Diagnostic Fault Manager
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../release_notes/index.html">
+    Release Notes
   </a>
 </li>
 
@@ -547,7 +585,7 @@ html[data-theme="dark"] .score-testcase-result--disabled {
 </style>
 <section id="requirements">
 <span id="sovd-gateway-requirements"></span><h1>Requirements<a class="headerlink" href="#requirements" title="Link to this heading">#</a></h1>
-<div class="need_container docutils container" id="SNCB-c0190fd4">
+<div class="need_container docutils container" id="SNCB-c9299c18">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_document table" id="doc__sovd_gateway_requirements">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -594,7 +632,7 @@ html[data-theme="dark"] .score-testcase-result--disabled {
 </div>
 <section id="functional-requirements">
 <h2>Functional Requirements<a class="headerlink" href="#functional-requirements" title="Link to this heading">#</a></h2>
-<div class="need_container docutils container" id="SNCB-5633e95e">
+<div class="need_container docutils container" id="SNCB-b32188df">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__sovd_gateway__single_entry_point">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -615,7 +653,7 @@ html[data-theme="dark"] .score-testcase-result--disabled {
 <tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
 <div class="line"><span><span><div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_diagnostics</span></span></div>
 <div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
-<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/390c8298de10117d6c8e59cacd3b1fe04685ad80/score/opensovd-cda/tests/integration.rs#L590">simulator_reads_through_gateway<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/390c8298de10117d6c8e59cacd3b1fe04685ad80/score/opensovd-cda/tests/integration.rs#L225">cda_serves_version_and_components<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
+<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/7c252f5791d12d2092f1a214c859f792c77fa689/score/opensovd-cda/tests/integration.rs#L590">simulator_reads_through_gateway<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/7c252f5791d12d2092f1a214c859f792c77fa689/score/opensovd-cda/tests/integration.rs#L225">cda_serves_version_and_components<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/diagnostics/requirements/index.html#feat_req__diagnostics__sovd_gateway">feat_req__diagnostics__sovd_gateway</a>, <a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/diagnostics/requirements/index.html#feat_req__diagnostics__sovd_server">feat_req__diagnostics__sovd_server</a></span></span></div>
@@ -642,7 +680,7 @@ SOVD API base URL.</p></td>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-9be0a615">
+<div class="need_container docutils container" id="SNCB-f5c90519">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__sovd_gateway__upstream_config">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -663,7 +701,7 @@ SOVD API base URL.</p></td>
 <tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
 <div class="line"><span><span><div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_diagnostics</span></span></div>
 <div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Interface</span></span></div>
-<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/390c8298de10117d6c8e59cacd3b1fe04685ad80/score/opensovd-core/src/main.rs#L108">tests::upstream_configuration_accepts_mixed_urls_and_rejects_invalid_urls<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/390c8298de10117d6c8e59cacd3b1fe04685ad80/score/opensovd-core/src/main.rs#L293">tests::upstream_entities_are_listed_over_a_unix_socket<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
+<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/7c252f5791d12d2092f1a214c859f792c77fa689/score/opensovd-core/src/main.rs#L108">tests::upstream_configuration_accepts_mixed_urls_and_rejects_invalid_urls<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/7c252f5791d12d2092f1a214c859f792c77fa689/score/opensovd-core/src/main.rs#L293">tests::upstream_entities_are_listed_over_a_unix_socket<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/diagnostics/requirements/index.html#feat_req__diagnostics__sovd_gateway">feat_req__diagnostics__sovd_gateway</a></span></span></div>
@@ -694,7 +732,7 @@ line.</p></td>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-da28bd23">
+<div class="need_container docutils container" id="SNCB-8864d8a5">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__sovd_gateway__forwarding">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -715,7 +753,7 @@ line.</p></td>
 <tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
 <div class="line"><span><span><div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_diagnostics</span></span></div>
 <div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
-<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/390c8298de10117d6c8e59cacd3b1fe04685ad80/score/opensovd-cda/tests/integration.rs#L590">simulator_reads_through_gateway<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/390c8298de10117d6c8e59cacd3b1fe04685ad80/score/opensovd-cda/tests/integration.rs#L225">cda_serves_version_and_components<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
+<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/7c252f5791d12d2092f1a214c859f792c77fa689/score/opensovd-cda/tests/integration.rs#L590">simulator_reads_through_gateway<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/7c252f5791d12d2092f1a214c859f792c77fa689/score/opensovd-cda/tests/integration.rs#L225">cda_serves_version_and_components<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/diagnostics/requirements/index.html#feat_req__diagnostics__classic_adapter">feat_req__diagnostics__classic_adapter</a>, <a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/diagnostics/requirements/index.html#feat_req__diagnostics__sovd_gateway">feat_req__diagnostics__sovd_gateway</a></span></span></div>
@@ -742,7 +780,7 @@ collections, to its upstream SOVD server, and shall return the upstream’s stat
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-ab7e9774">
+<div class="need_container docutils container" id="SNCB-93af5407">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__sovd_gateway__merged_discovery">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -763,7 +801,7 @@ collections, to its upstream SOVD server, and shall return the upstream’s stat
 <tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
 <div class="line"><span><span><div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_diagnostics</span></span></div>
 <div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
-<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/390c8298de10117d6c8e59cacd3b1fe04685ad80/score/opensovd-cda/tests/integration.rs#L225">cda_serves_version_and_components<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
+<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/7c252f5791d12d2092f1a214c859f792c77fa689/score/opensovd-cda/tests/integration.rs#L225">cda_serves_version_and_components<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/diagnostics/requirements/index.html#feat_req__diagnostics__sovd_gateway">feat_req__diagnostics__sovd_gateway</a></span></span></div>
@@ -789,7 +827,7 @@ collections, to its upstream SOVD server, and shall return the upstream’s stat
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-f580fff0">
+<div class="need_container docutils container" id="SNCB-9ac18936">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__sovd_gateway__reference_rewrite">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -810,7 +848,7 @@ collections, to its upstream SOVD server, and shall return the upstream’s stat
 <tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
 <div class="line"><span><span><div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_diagnostics</span></span></div>
 <div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
-<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/390c8298de10117d6c8e59cacd3b1fe04685ad80/score/opensovd-cda/tests/integration.rs#L225">cda_serves_version_and_components<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
+<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/7c252f5791d12d2092f1a214c859f792c77fa689/score/opensovd-cda/tests/integration.rs#L225">cda_serves_version_and_components<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/diagnostics/requirements/index.html#feat_req__diagnostics__sovd_gateway">feat_req__diagnostics__sovd_gateway</a></span></span></div>
@@ -837,7 +875,7 @@ in the <code class="docutils literal notranslate"><span class="pre">Location</sp
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-dc2e88cd">
+<div class="need_container docutils container" id="SNCB-84085f53">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__sovd_gateway__upstream_unavailable">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -858,7 +896,7 @@ in the <code class="docutils literal notranslate"><span class="pre">Location</sp
 <tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
 <div class="line"><span><span><div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_diagnostics</span></span></div>
 <div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
-<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/390c8298de10117d6c8e59cacd3b1fe04685ad80/score/opensovd-core/src/main.rs#L316">tests::unreachable_upstream_keeps_local_entities_available<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
+<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/7c252f5791d12d2092f1a214c859f792c77fa689/score/opensovd-core/src/main.rs#L316">tests::unreachable_upstream_keeps_local_entities_available<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/diagnostics/requirements/index.html#feat_req__diagnostics__sovd_gateway">feat_req__diagnostics__sovd_gateway</a></span></span></div>
@@ -885,7 +923,7 @@ and shall answer forwarded requests with HTTP 502 and an error that contains no 
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-fa845270">
+<div class="need_container docutils container" id="SNCB-3121f609">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__sovd_gateway__hosted_entities">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -906,8 +944,8 @@ and shall answer forwarded requests with HTTP 502 and an error that contains no 
 <tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
 <div class="line"><span><span><div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_diagnostics</span></span></div>
 <div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
-<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/390c8298de10117d6c8e59cacd3b1fe04685ad80/score/opensovd-core/src/main.rs#L37">score/opensovd-core/src/main.rs:37</a></span></span></div>
-<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/390c8298de10117d6c8e59cacd3b1fe04685ad80/score/opensovd-core/src/main.rs#L246">tests::registered_application_is_discoverable_and_serves_data<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
+<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/7c252f5791d12d2092f1a214c859f792c77fa689/score/opensovd-core/src/main.rs#L37">score/opensovd-core/src/main.rs:37</a></span></span></div>
+<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/7c252f5791d12d2092f1a214c859f792c77fa689/score/opensovd-core/src/main.rs#L246">tests::registered_application_is_discoverable_and_serves_data<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/diagnostics/requirements/index.html#feat_req__diagnostics__sovd_server">feat_req__diagnostics__sovd_server</a></span></span></div>
@@ -935,7 +973,7 @@ forwarding them.</p></td>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-e0f03c22">
+<div class="need_container docutils container" id="SNCB-235feb08">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__sovd_gateway__vehicle_lock">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -988,7 +1026,7 @@ in the same way.</p></td>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-5f172999">
+<div class="need_container docutils container" id="SNCB-0245e026">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__sovd_gateway__discovery_timeout">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -1035,7 +1073,7 @@ the entities it hosts; forwarded requests other than discovery shall have no tim
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-aea2cf78">
+<div class="need_container docutils container" id="SNCB-84e8777d">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__sovd_gateway__dot_segments">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -1082,7 +1120,7 @@ percent-encoded.</p></td>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-bcf8049a">
+<div class="need_container docutils container" id="SNCB-bd6d7024">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__sovd_gateway__forwarded_auth">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -1133,7 +1171,7 @@ The v1.0 gateway does not enable authentication, so this requirement is not part
 </section>
 <section id="assumptions-of-use-aou">
 <h2>Assumptions of Use (AoU)<a class="headerlink" href="#assumptions-of-use-aou" title="Link to this heading">#</a></h2>
-<div class="need_container docutils container" id="SNCB-9d8dbe45">
+<div class="need_container docutils container" id="SNCB-9f757aae">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_aou_req table" id="aou_req__sovd_gateway__trusted_network">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">

@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Requirements &#8212; Module Template Project  documentation</title>
+    <title>Requirements &#8212; Diagnostics  documentation</title>
   
   
   
@@ -173,6 +173,13 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../module/platform_integration.html">
+    Platform integration
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="../../sovd_gateway/index.html">
     SOVD Gateway
   </a>
@@ -192,20 +199,37 @@
   </a>
 </li>
 
-
-<li class="nav-item current active">
-  <a class="nav-link nav-internal" href="../index.html">
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" current active">
+  <a class="nav-link dropdown-item nav-internal" href="../index.html">
     Fault Library
   </a>
 </li>
 
 
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../fault_manager/index.html">
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../fault_manager/index.html">
     Diagnostic Fault Manager
   </a>
 </li>
 
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../../release_notes/index.html">
+    Release Notes
+  </a>
+</li>
+
+                </ul>
+            </li>
+            
   </ul>
 </nav></div>
       
@@ -329,6 +353,13 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../module/platform_integration.html">
+    Platform integration
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="../../sovd_gateway/index.html">
     SOVD Gateway
   </a>
@@ -359,6 +390,13 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../fault_manager/index.html">
     Diagnostic Fault Manager
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../release_notes/index.html">
+    Release Notes
   </a>
 </li>
 
@@ -503,7 +541,7 @@
                   
   <section id="requirements">
 <span id="fault-lib-requirements"></span><h1>Requirements<a class="headerlink" href="#requirements" title="Link to this heading">#</a></h1>
-<div class="need_container docutils container" id="SNCB-c0ecefc2">
+<div class="need_container docutils container" id="SNCB-e229d2b3">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_document table" id="doc__fault_lib_requirements">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -550,7 +588,7 @@
 </div>
 <section id="functional-requirements">
 <h2>Functional Requirements<a class="headerlink" href="#functional-requirements" title="Link to this heading">#</a></h2>
-<div class="need_container docutils container" id="SNCB-4ca9ea14">
+<div class="need_container docutils container" id="SNCB-194cf859">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__fault_lib__catalog">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -599,7 +637,7 @@ library.</p></td>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-3e1bab0d">
+<div class="need_container docutils container" id="SNCB-cde73820">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__fault_lib__catalog_unique_ids">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -645,7 +683,7 @@ library.</p></td>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-683ba985">
+<div class="need_container docutils container" id="SNCB-ea53cfc7">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__fault_lib__reporting">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -692,7 +730,7 @@ the report and optional environment data, through a reporter bound once to the f
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-473e8494">
+<div class="need_container docutils container" id="SNCB-940a60c1">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__fault_lib__framework_agnostic">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -739,7 +777,7 @@ particularly also concurrently at the same point in time.</p></td>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-849c4e0a">
+<div class="need_container docutils container" id="SNCB-fa820951">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__fault_lib__debounce">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -786,7 +824,7 @@ fault catalog: a minimum count within a time window, a hold time, and/or an edge
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-7d419953">
+<div class="need_container docutils container" id="SNCB-3897b75b">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__fault_lib__enabling_conditions">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -833,7 +871,7 @@ query it.</p></td>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-d48033bc">
+<div class="need_container docutils container" id="SNCB-9c400c54">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__fault_lib__relay">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -885,7 +923,7 @@ in a different order than they were reported.</p></td>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-68402049">
+<div class="need_container docutils container" id="SNCB-6e7a5bc2">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__fault_lib__relay_retry">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -932,7 +970,7 @@ doubling from 100 ms up to 5 s, and shall be dropped after the last failed attem
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-29ca81a1">
+<div class="need_container docutils container" id="SNCB-6c477e13">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__fault_lib__relay_drop_logging">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -979,7 +1017,7 @@ or its send fails with an error that is not transient.</p></td>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-21a36283">
+<div class="need_container docutils container" id="SNCB-ac0a3a96">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__fault_lib__relay_permanent_error">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -1025,7 +1063,7 @@ or its send fails with an error that is not transient.</p></td>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-a7fb3f30">
+<div class="need_container docutils container" id="SNCB-bd6fecfc">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__fault_lib__relay_success">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -1072,7 +1110,7 @@ fault manager.</p></td>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-d6afaeee">
+<div class="need_container docutils container" id="SNCB-48f0c18a">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__fault_lib__report_errors">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -1122,7 +1160,7 @@ queued.</p></td>
 </section>
 <section id="assumptions-of-use-aou">
 <h2>Assumptions of Use (AoU)<a class="headerlink" href="#assumptions-of-use-aou" title="Link to this heading">#</a></h2>
-<div class="need_container docutils container" id="SNCB-2b87f798">
+<div class="need_container docutils container" id="SNCB-a127c466">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_aou_req table" id="aou_req__fault_lib__fault_ids">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">

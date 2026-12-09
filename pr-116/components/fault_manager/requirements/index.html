@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Requirements &#8212; Module Template Project  documentation</title>
+    <title>Requirements &#8212; Diagnostics  documentation</title>
   
   
   
@@ -72,6 +72,7 @@
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="Release Notes" href="../../../release_notes/index.html" />
     <link rel="prev" title="Diagnostic Fault Manager" href="../index.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
@@ -172,6 +173,13 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../module/platform_integration.html">
+    Platform integration
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="../../sovd_gateway/index.html">
     SOVD Gateway
   </a>
@@ -191,20 +199,37 @@
   </a>
 </li>
 
-
-<li class="nav-item ">
-  <a class="nav-link nav-internal" href="../../fault_lib/index.html">
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../fault_lib/index.html">
     Fault Library
   </a>
 </li>
 
 
-<li class="nav-item current active">
-  <a class="nav-link nav-internal" href="../index.html">
+<li class=" current active">
+  <a class="nav-link dropdown-item nav-internal" href="../index.html">
     Diagnostic Fault Manager
   </a>
 </li>
 
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../../release_notes/index.html">
+    Release Notes
+  </a>
+</li>
+
+                </ul>
+            </li>
+            
   </ul>
 </nav></div>
       
@@ -328,6 +353,13 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../module/platform_integration.html">
+    Platform integration
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="../../sovd_gateway/index.html">
     SOVD Gateway
   </a>
@@ -358,6 +390,13 @@
 <li class="nav-item current active">
   <a class="nav-link nav-internal" href="../index.html">
     Diagnostic Fault Manager
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../release_notes/index.html">
+    Release Notes
   </a>
 </li>
 
@@ -502,7 +541,7 @@
                   
   <section id="requirements">
 <span id="fault-manager-requirements"></span><h1>Requirements<a class="headerlink" href="#requirements" title="Link to this heading">#</a></h1>
-<div class="need_container docutils container" id="SNCB-bbecfc94">
+<div class="need_container docutils container" id="SNCB-62be3d65">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_document table" id="doc__fault_manager_requirements">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -549,7 +588,7 @@
 </div>
 <section id="functional-requirements">
 <h2>Functional Requirements<a class="headerlink" href="#functional-requirements" title="Link to this heading">#</a></h2>
-<div class="need_container docutils container" id="SNCB-e9c50ed3">
+<div class="need_container docutils container" id="SNCB-ae04a50d">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__fault_manager__catalog_aggregation">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -596,7 +635,7 @@ keep the faults of different catalogs apart, also when they use the same fault I
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-6b700936">
+<div class="need_container docutils container" id="SNCB-acddf42e">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__fault_manager__status">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -643,7 +682,7 @@ reports of the fault libraries, including faults that were never reported.</p></
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-770745e9">
+<div class="need_container docutils container" id="SNCB-22683d3a">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__fault_manager__env_data">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -690,7 +729,7 @@ status.</p></td>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-4ee475a8">
+<div class="need_container docutils container" id="SNCB-860cc0f4">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__fault_manager__aging">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -738,7 +777,7 @@ SOVD client.</p></td>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-8f463502">
+<div class="need_container docutils container" id="SNCB-4555c46d">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__fault_manager__persistence">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -785,7 +824,7 @@ timestamps of all faults persistently, so that they survive a restart.</p></td>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-aeff9c5b">
+<div class="need_container docutils container" id="SNCB-fb30a614">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__fault_manager__queries">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -832,7 +871,7 @@ environment data.</p></td>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-ca302ee0">
+<div class="need_container docutils container" id="SNCB-71e5e58f">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__fault_manager__deletion">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -882,7 +921,7 @@ request, and shall remove the stored data of each deleted fault.</p></td>
 </section>
 <section id="assumptions-of-use-aou">
 <h2>Assumptions of Use (AoU)<a class="headerlink" href="#assumptions-of-use-aou" title="Link to this heading">#</a></h2>
-<div class="need_container docutils container" id="SNCB-d4d01881">
+<div class="need_container docutils container" id="SNCB-f299ca72">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_aou_req table" id="aou_req__fault_manager__single_instance">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -992,6 +1031,15 @@ not tag its tests with requirement IDs yet, so they are listed here instead of b
         <p class="prev-next-subtitle">previous</p>
         <p class="prev-next-title">Diagnostic Fault Manager</p>
       </div>
+    </a>
+    <a class="right-next"
+       href="../../../release_notes/index.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Release Notes</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
     </a>
 </div>
                 </footer>
