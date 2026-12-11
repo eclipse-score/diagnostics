@@ -66,10 +66,18 @@ the fault library as it is implemented in fault-lib, so that the integration has
 The fault library relays faults over iceoryx2. :need:`feat_req__diagnostics__internal_com` asks for
 S-CORE::COM, which is open.
 
+Eclipse OpenSOVD provides the C ABI and the C++17 binding of the fault library, both in the fault-lib repository
+(`eclipse-opensovd/fault-lib#9 <https://github.com/eclipse-opensovd/fault-lib/issues/9>`__). This repository
+does not carry its own FFI or binding for the fault library. It holds only the S-CORE specific part: an adapter
+that implements the S-CORE DTC API (``score::mw::diag::dtc::DTC`` in ``score/mw/diag/dtc``) on top of the
+fault library C++ binding. The adapter is not implemented yet. This split was agreed in the
+`OpenSOVD Weekly Forum on 2026-12-08 <https://github.com/eclipse-opensovd/opensovd/discussions/146>`__.
+
 * :need:`comp_req__fault_lib__catalog`
 * :need:`comp_req__fault_lib__catalog_unique_ids`
 * :need:`comp_req__fault_lib__reporting`
 * :need:`comp_req__fault_lib__framework_agnostic`
+* :need:`comp_req__fault_lib__c_cpp_interface`
 * :need:`comp_req__fault_lib__debounce`
 * :need:`comp_req__fault_lib__enabling_conditions`
 * :need:`comp_req__fault_lib__relay`
