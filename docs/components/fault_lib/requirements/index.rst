@@ -82,6 +82,20 @@ Functional Requirements
    The fault library shall be usable from synchronous code without an async runtime and from several threads,
    particularly also concurrently at the same point in time.
 
+.. comp_req:: C and C++ Interface
+   :id: comp_req__fault_lib__c_cpp_interface
+   :reqtype: Interface
+   :security: NO
+   :safety: QM
+   :derived_from: feat_req__diagnostics__fault_lib
+   :status: invalid
+   :version: 1
+   :satisfied_by: comp__fault_lib
+
+   The fault library shall provide its fault reporting API to C and C++17 components through a versioned C ABI,
+   generated from the fault library, and a C++17 binding on top of that C ABI. Both shall be part of the fault
+   library, so that a component that reports faults does not need a binding of its own.
+
 .. comp_req:: Debouncing
    :id: comp_req__fault_lib__debounce
    :reqtype: Functional
@@ -224,6 +238,9 @@ not tag its tests with requirement IDs yet, so they are listed here instead of b
      - `publish_success <https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/src/fault_lib/src/reporter.rs>`__, `report_fault_with_env_data_and_query <https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/tests/integration/src/test_report_and_query.rs>`__
    * - :need:`comp_req__fault_lib__framework_agnostic`
      - `req1_reporter_requires_no_async_runtime <https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/src/fault_lib/src/reporter.rs>`__, `req1_reporter_is_send_sync <https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/src/fault_lib/src/reporter.rs>`__, `concurrent_process_and_query_does_not_panic <https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/tests/integration/src/test_concurrent_access.rs>`__
+   * - :need:`comp_req__fault_lib__c_cpp_interface`
+     - No fault-lib test yet. fault-lib has no C ABI or C++ binding at this commit;
+       `eclipse-opensovd/fault-lib#13 <https://github.com/eclipse-opensovd/fault-lib/pull/13>`__ adds them.
    * - :need:`comp_req__fault_lib__debounce`
      - `count_with_window_reports_only_after_min_count_within_window <https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/src/common/src/debounce.rs>`__, `holdtime_requires_continuous_duration_before_report <https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/src/common/src/debounce.rs>`__, `edge_with_cooldown_reports_first_then_suppresses_during_cooldown <https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/src/common/src/debounce.rs>`__, `req3_descriptor_supports_reporter_side_debounce <https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/src/fault_lib/src/reporter.rs>`__
    * - :need:`comp_req__fault_lib__enabling_conditions`
