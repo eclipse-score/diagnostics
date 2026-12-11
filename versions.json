@@ -30,5 +30,9 @@
   {
     "version": "pr-125",
     "url": "https://eclipse-score.github.io/diagnostics/pr-125/"
+  },
+  {
+    "version": "pr-126",
+    "url": "https://eclipse-score.github.io/diagnostics/pr-126/"
   }
 ]
