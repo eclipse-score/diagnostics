@@ -39,10 +39,10 @@ Functional Requirements
    :version: 1
    :satisfied_by: comp__fault_lib
 
-   The fault library shall provide an API for defining and managing component fault catalogs. A fault catalog can be
-   loaded from a JSON file on the filesystem, from a JSON string passed by the caller, or constructed programmatically
-   using the provided API. A JSON catalog shall conform to the configuration type ``FaultCatalogConfig`` of the fault
-   library.
+   The fault library shall provide an API for defining and managing component fault catalogs. It shall accept a
+   fault catalog as a strongly typed value, which may be constructed programmatically using
+   the provided API. It shall not read a fault catalog from the filesystem and shall not parse it from JSON.
+   Passing raw JSON or other untyped representations like strings shall not be allowed, as it moves the parsing and validation responsibility into the fault library.
 
 .. comp_req:: Unique Fault IDs in a Catalog
    :id: comp_req__fault_lib__catalog_unique_ids
@@ -119,12 +119,40 @@ Functional Requirements
    :satisfied_by: comp__fault_lib
 
    The fault library shall relay reports to the diagnostic fault manager over IPC. A report whose send fails
-   with a transient error (transport down, timeout, queue full or rate limited) shall be kept in a retry queue,
-   which drops the oldest report when full. The retry queue shall hold a configurable number of reports, 512 by
-   default. Each report shall be queued separately, so a new report for a fault that already has a queued report
-   is queued as well and is not merged with it. A later report is sent without waiting for an earlier report of
-   the same fault that is still in the retry queue, so the fault manager may receive reports of the same fault
-   in a different order than they were reported.
+   with a transient error (transport down, timeout, queue full or rate limited) shall be kept in a retry queue.
+   The retry queue shall hold a configurable number of reports, 512 by default. Each report shall be queued
+   separately, so a new report for a fault that already has a queued report is queued as well and is not merged
+   with it. The order in which reports of the same fault are sent is defined by :need:`comp_req__fault_lib__relay_order`.
+
+.. comp_req:: Relay Order
+   :id: comp_req__fault_lib__relay_order
+   :reqtype: Functional
+   :security: NO
+   :safety: QM
+   :derived_from: feat_req__diagnostics__fault_lib, feat_req__diagnostics__fault_lib_catalog, feat_req__diagnostics__fault_manager
+   :status: invalid
+   :version: 1
+   :satisfied_by: comp__fault_lib
+
+   The fault catalog shall configure for each fault whether its reports are relayed ordered or unordered, ordered
+   by default. For an ordered fault, the fault library shall send the reports in the order they were reported: a
+   new report of a fault that has a report in the retry queue shall be queued behind it and sent only after each
+   earlier report of that fault is sent or dropped. For an unordered fault, a new report shall be sent at once and
+   queued reports may be sent in any order, so the fault manager may receive reports of that fault in a different
+   order than they were reported.
+
+.. comp_req:: Relay Retry Queue Overflow
+   :id: comp_req__fault_lib__relay_queue_overflow
+   :reqtype: Functional
+   :security: NO
+   :safety: QM
+   :derived_from: feat_req__diagnostics__fault_lib, feat_req__diagnostics__fault_manager
+   :status: invalid
+   :version: 1
+   :satisfied_by: comp__fault_lib
+
+   When the retry queue is full, the fault library shall reject a new report and return an error to the reporting
+   component. It shall not drop queued reports to make room. This applies to both ordered and unordered faults.
 
 .. comp_req:: Relay Retries
    :id: comp_req__fault_lib__relay_retry
@@ -149,8 +177,8 @@ Functional Requirements
    :version: 1
    :satisfied_by: comp__fault_lib
 
-   The fault library shall log each report it drops, whether the retry queue evicts it, its retries are exhausted,
-   or its send fails with an error that is not transient.
+   The fault library shall log each report it drops, whether its retries are exhausted or its send fails with an
+   error that is not transient.
 
 .. comp_req:: Relay Permanent Errors
    :id: comp_req__fault_lib__relay_permanent_error
@@ -204,6 +232,17 @@ Assumptions of Use (AoU)
    The integrator shall give the faults of a component's catalog IDs that are unique within that catalog and
    shall use only ASCII in text fault IDs and environment data.
 
+.. aou_req:: Fault Catalog Loading
+   :id: aou_req__fault_lib__catalog_loading
+   :reqtype: Non-Functional
+   :security: NO
+   :safety: QM
+   :status: invalid
+   :version: 1
+
+   The user of the fault library shall read and parse a stored fault catalog and pass it to the fault library as a
+   ``FaultCatalogConfig`` value.
+
 Verification
 ============
 
@@ -217,7 +256,7 @@ not tag its tests with requirement IDs yet, so they are listed here instead of b
    * - Requirement
      - Tests in fault-lib
    * - :need:`comp_req__fault_lib__catalog`
-     - `json_file_catalog_e2e <https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/tests/integration/src/test_json_catalog.rs>`__, `json_string_with_debounce_and_reset <https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/tests/integration/src/test_json_catalog.rs>`__
+     - No fault-lib test yet. fault-lib still loads catalogs from JSON files and strings.
    * - :need:`comp_req__fault_lib__catalog_unique_ids`
      - `duplicate_fault_id_returns_error <https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/src/common/src/catalog.rs>`__, `catalog_builder_rejects_duplicate_text_fault_id <https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/tests/integration/src/test_error_paths.rs>`__
    * - :need:`comp_req__fault_lib__reporting`
@@ -229,7 +268,11 @@ not tag its tests with requirement IDs yet, so they are listed here instead of b
    * - :need:`comp_req__fault_lib__enabling_conditions`
      - `enabling_condition_status_transitions <https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/tests/integration/src/test_debounce_aging_cycles_ec.rs>`__
    * - :need:`comp_req__fault_lib__relay`
-     - `cache_for_retry_evicts_oldest_when_full <https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/src/fault_lib/src/ipc_worker.rs>`__, `cache_for_retry_adds_to_queue <https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/src/fault_lib/src/ipc_worker.rs>`__, `handle_send_failure_caches_on_transient_error <https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/src/fault_lib/src/ipc_worker.rs>`__, `retry_config_defaults_are_sensible <https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/src/fault_lib/src/ipc_worker.rs>`__
+     - `cache_for_retry_adds_to_queue <https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/src/fault_lib/src/ipc_worker.rs>`__, `handle_send_failure_caches_on_transient_error <https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/src/fault_lib/src/ipc_worker.rs>`__, `retry_config_defaults_are_sensible <https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/src/fault_lib/src/ipc_worker.rs>`__
+   * - :need:`comp_req__fault_lib__relay_order`
+     - No fault-lib test yet. fault-lib relays all faults unordered and has no ordered mode.
+   * - :need:`comp_req__fault_lib__relay_queue_overflow`
+     - No fault-lib test yet. fault-lib drops the oldest report when the retry queue is full.
    * - :need:`comp_req__fault_lib__relay_retry`
      - `backoff_delay_grows_exponentially <https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/src/fault_lib/src/ipc_worker.rs>`__, `process_retries_drops_after_max_retries <https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/src/fault_lib/src/ipc_worker.rs>`__, `retry_config_defaults_are_sensible <https://github.com/eclipse-opensovd/fault-lib/blob/12dac502616701734f90a61edca1326ae2ac6506/src/fault_lib/src/ipc_worker.rs>`__
    * - :need:`comp_req__fault_lib__relay_drop_logging`

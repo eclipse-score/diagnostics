@@ -79,7 +79,7 @@ Functional Requirements
    :satisfied_by: comp__fault_manager
 
    The diagnostic fault manager shall reset a fault that no longer occurs by the policy of its catalog entry:
-   after a number of power cycles or named operation cycles, after a stable time, or only on request of an
+   after a number of power cycles or named operation cycles, after a stable time, or only upon request of an
    SOVD client.
 
 .. comp_req:: Persistence
