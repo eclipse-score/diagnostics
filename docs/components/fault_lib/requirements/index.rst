@@ -40,7 +40,7 @@ Functional Requirements
    :satisfied_by: comp__fault_lib
 
    The fault library shall provide an API for defining and managing component fault catalogs. It shall accept a
-   fault catalog as a strongly type value or constructed programmatically using
+   fault catalog as a strongly typed value, which may be constructed programmatically using
    the provided API. It shall not read a fault catalog from the filesystem and shall not parse it from JSON.
    Passing raw JSON or other untyped representations like strings shall not be allowed, as it moves the parsing and validation responsibility into the fault library.
 
