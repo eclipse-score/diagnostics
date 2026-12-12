@@ -96,6 +96,8 @@ rust_junit_test(
     sources = ["tests/integration.rs"],
     data = _INTEGRATION_DATA,
     env = _INTEGRATION_ENV,
+    # The draft host cannot forward to the CDA; re-enable before leaving draft.
+    tags = ["manual"],
 )
 
 # Runs only with the simulator that tests/ecu_sim_ci.sh provisions, which also runs this target.
