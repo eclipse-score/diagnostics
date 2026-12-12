@@ -30,6 +30,20 @@ Requirements
 Functional Requirements
 =======================
 
+.. comp_req:: C and C++ Interface
+   :id: comp_req__uds_data_bridge__c_cpp_interface
+   :reqtype: Interface
+   :security: NO
+   :safety: QM
+   :derived_from: feat_req__diagnostics__sovd_server
+   :status: invalid
+   :version: 1
+   :satisfied_by: comp__uds_data_bridge
+
+   OpenSOVD Core shall provide its data reader interface to C and C++17 components through a versioned C ABI,
+   generated from Core, and a C++17 binding on top of that C ABI. Both shall be part of Core, so that the
+   UDS data bridge does not need an FFI or binding of its own.
+
 .. comp_req:: Data from UDS Handlers
    :id: comp_req__uds_data_bridge__read_handlers
    :reqtype: Functional

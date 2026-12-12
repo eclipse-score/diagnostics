@@ -64,6 +64,11 @@ The requirements describe only what this component adds on top of ISO 17978 (SOV
 formats and error responses of the SOVD API itself are defined by the standard
 (:need:`feat_req__diagnostics__sovd_std`) and are not repeated here.
 
+The intended interface split puts the generated C ABI and C++17 binding in OpenSOVD Core. This repository
+will carry only the S-CORE adapter, which implements the Core C++ data reader interface on top of
+``score::mw::diag::uds::ReadDataByIdentifier``. The current bridge still contains its own FFI.
+
+* :need:`comp_req__uds_data_bridge__c_cpp_interface`
 * :need:`comp_req__uds_data_bridge__read_handlers`
 * :need:`comp_req__uds_data_bridge__utf8_data`
 * :need:`comp_req__uds_data_bridge__octet_stream_data`
