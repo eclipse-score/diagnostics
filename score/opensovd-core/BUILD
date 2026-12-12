@@ -20,9 +20,11 @@ cc_library(
     name = "read_did_bridge",
     srcs = ["bridge/read_did.cpp"],
     hdrs = ["bridge/read_did.h"],
+    visibility = ["//visibility:public"],
     deps = [
         "//score/mw/diag/uds",
         "//score/mw/diag/uds:negative_response_code",
+        "@opensovd_core//opensovd-ffi:cpp_api",
     ],
 )
 
@@ -32,36 +34,35 @@ cc_test(
     deps = [
         ":read_did_bridge",
         "@googletest//:gtest_main",
+        "@opensovd_core//opensovd-ffi:cpp_api",
     ],
+)
+
+cc_library(
+    name = "read_did_test_support",
+    testonly = True,
+    srcs = ["bridge/read_did_test_support.cpp"],
+    deps = [":read_did_bridge"],
 )
 
 rust_binary(
     name = "opensovd-gateway",
     srcs = [
-        "bridge/read_did.rs",
-        "src/auth.rs",
+        "src/legacy_gateway_tests.rs",
         "src/main.rs",
     ],
-    # Not opensovd_gateway, the crate of the gateway of opensovd-core that this one runs.
     crate_name = "score_gateway",
     edition = "2021",
     features = ["link_std_cpp_lib"],
-    proc_macro_deps = ["@opensovd_core//:async-trait"],
     visibility = ["//visibility:public"],
     deps = [
         ":read_did_bridge",
-        "@opensovd_core//:axum",
-        "@opensovd_core//:jsonwebtoken",
         "@opensovd_core//:opensovd-core",
-        # The gateway of opensovd-core: options, upstreams, authentication, TLS and mDNS.
-        "@opensovd_core//:opensovd-gateway-lib",
+        "@opensovd_core//opensovd-ffi:opensovd_ffi",
         "@opensovd_core//:opensovd-models",
         "@opensovd_core//:opensovd-providers",
         "@opensovd_core//:opensovd-server",
-        "@opensovd_core//:serde_json",
         "@opensovd_core//:tokio",
-        "@opensovd_core//:tracing",
-        "@opensovd_core//:tracing-subscriber",
     ],
 )
 
@@ -81,16 +82,14 @@ rust_test(
     deps = [
         ":read_did_test_support",
         "@opensovd_core//:opensovd-client",
+        "@opensovd_core//:serde_json",
     ],
 )
 
 rust_junit_test(
     name = "application_registration_test",
     test = ":application_registration_test_binary",
-    sources = [
-        "bridge/read_did.rs",
-        "src/main.rs",
-    ],
+    sources = ["src/main.rs"],
 )
 
 rust_test(
@@ -101,6 +100,8 @@ rust_test(
     ],
     crate_root = "//score/opensovd-core/tests:auth.rs",
     edition = "2021",
+    # The pinned Core revision has no embeddable gateway library.
+    tags = ["manual"],
     deps = [
         "@opensovd_core//:axum",
         "@opensovd_core//:jsonwebtoken",
@@ -113,29 +114,13 @@ rust_test(
     ],
 )
 
-cc_library(
-    name = "read_did_test_support",
-    testonly = True,
-    srcs = ["bridge/read_did_test_support.cpp"],
-    hdrs = ["bridge/read_did_test_support.h"],
-    deps = [":read_did_bridge"],
-)
-
 # Implementation sources only: test code verifies requirements through the test reports, so a
 # `req-Id:` annotation in a test would count as implementation coverage.
 filegroup(
     name = "requirement_sources",
     srcs = [
         "bridge/read_did.cpp",
-        "bridge/read_did.rs",
         "src/main.rs",
     ],
     visibility = ["//:__pkg__"],
-)
-
-# Re-exported so consumers can set Core's build stamp without seeing @opensovd_core.
-alias(
-    name = "gateway_build_stamp",
-    actual = "@opensovd_core//opensovd-cli/gateway:build_stamp",
-    visibility = ["//visibility:public"],
 )

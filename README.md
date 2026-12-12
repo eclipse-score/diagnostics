@@ -148,6 +148,11 @@ When used with macros like `dash_license_checker`, it allows dynamic selection o
 
 ## 🔧 Toolchain Architecture
 
+The Core binding draft replaces the S-CORE gateway with a loopback-only demonstration host.
+Federation, CDA forwarding, authentication, TLS, CORS, mDNS and configurable gateway options are
+not available. The reference-integration showcase requires the former gateway and does not work
+with this host. See [the host README](score/opensovd-core/README.md).
+
 The OpenSOVD gateway, CDA and client are development prototypes. The gateway
 target is public, `//score/opensovd-core:gateway_files` and
 `//score/opensovd-cda:cda_files` package the gateway and the CDA for an image,
@@ -156,10 +161,11 @@ archives that this module fetches itself, so another Bazel module can build them
 by depending on `score_diagnostics` alone.
 `//score/examples/sovd-client:sovd_client_files` packages the example client,
 for example for a health check on an image: `sovd-client list-apps [URL]`
-authorizes, prints the id of each app of the gateway on its own line and exits
+prints the id of each app of the server on its own line and exits
 with a non-zero status on any error. The URL defaults to `SOVD_BASE_URL`, then
 to `http://127.0.0.1:7690/sovd/v1`; `SOVD_CLIENT_ID` and `SOVD_CLIENT_SECRET`
-set the credentials. The client logs to stderr.
+set the credentials for an authenticated gateway on loopback; without them the
+client makes unauthenticated requests. The client logs to stderr.
 
 The three are fetched with `http_archive`, not as Bazel modules, so a consumer
 does not declare or override them and does not see them: it uses the targets
@@ -169,9 +175,6 @@ lockfiles in [bazel/crates](bazel/crates). Keep both in sync when bumping a pin
 and repin with `CARGO_BAZEL_REPIN=true bazel mod deps`. The crate universe of
 CDA's optional CAN transport is left out; only `sd-notify`, which CDA's Linux
 build takes from it, is provided.
-
-Core's gateway build stamp is set through
-`--@score_diagnostics//score/opensovd-core:gateway_build_stamp=<label>`.
 
 Bazel only honours `single_version_override` in the root module. A consumer of
 `score_diagnostics` must therefore repeat its `rules_rust`
@@ -189,8 +192,9 @@ The archives pin upstream commits that are not released yet:
   and the crate-universe lockfiles from
   [CDA PR #776](https://github.com/eclipse-opensovd/classic-diagnostic-adapter/pull/776).
 - `mbedtls-rs`: a commit on `main`, at least the one CDA pins.
-- `opensovd_core`: a commit on `feat/score-integration` that contains
-  [OpenSOVD PR #304](https://github.com/eclipse-opensovd/opensovd-core/pull/304).
+- `opensovd_core`: the Core binding draft
+  [OpenSOVD PR #348](https://github.com/eclipse-opensovd/opensovd-core/pull/348), including the
+  Bazel module prerequisites from [PR #347](https://github.com/eclipse-opensovd/opensovd-core/pull/347).
 
 All Linux targets, including the OpenSOVD gateway, CDA and example client, use
 the `score_diag_x86_64_linux` configuration. Host build tools and target code
@@ -205,10 +209,9 @@ use the same hermetic toolchains:
 hermetic GCC toolchain. Auto-detected system C/C++ toolchains are disabled.
 Using the Ferrocene toolchain does not itself qualify the application code.
 
-QNX dependency triples are not enabled in the shared crate index: the pinned
-`rules_rust` crate generator rejects `aarch64-unknown-nto-qnx800` during dependency
-generation. QNX support requires compatible dependency-generation tooling and
-separate validation; restoring those entries alone breaks Linux builds too.
+QNX is not supported by the pinned Core revision in this draft. The QNX-specific
+crate patches and platform settings were supplied by `feat/score-integration`;
+they are not included here.
 
 Strict C/C++ warnings are enabled. Warnings are errors for this repository's
 sources in both target and host builds; external dependencies and vendored C

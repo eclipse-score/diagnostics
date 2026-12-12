@@ -45,6 +45,7 @@ _INTEGRATION_DATA = [
 _INTEGRATION_ENV = {"CDA_BINARY": "$(rlocationpath :opensovd-cda)"}
 
 _INTEGRATION_DEPS = [
+    "//score/examples/sovd-client:authorization",
     "@opensovd_core//:http",
     "@opensovd_core//:opensovd-client",
     "@opensovd_core//:serde_json",

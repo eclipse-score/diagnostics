@@ -1,0 +1,11 @@
+--- a/opensovd-ffi/src/lib.rs
++++ b/opensovd-ffi/src/lib.rs
+@@ -184,7 +184,7 @@ impl ReadableDataResource for Resource {
+         let reader = &self.0;
+         reader
+             .pending
+-            .try_update(Ordering::AcqRel, Ordering::Acquire, |n| {
++            .fetch_update(Ordering::AcqRel, Ordering::Acquire, |n| {
+                 n.checked_add(1).filter(|m| *m <= reader.max_pending)
+             })
+             .map_err(|_| internal("reader busy"))?;

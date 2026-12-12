@@ -15,6 +15,12 @@
 Platform integration
 ====================
 
+.. warning::
+
+   The Core binding draft replaces the gateway with a loopback-only demonstration host. The
+   reference integration and showcase described here require the gateway integration branch and
+   cannot run with this draft. QNX is not supported by this pin.
+
 This guide uses the `S-CORE reference integration <https://github.com/eclipse-score/reference_integration>`_
 to run the diagnostics stack on Linux or QNX, including on a Raspberry Pi. It describes the
 development showcase, not a production deployment. The gateway, CDA and example client are

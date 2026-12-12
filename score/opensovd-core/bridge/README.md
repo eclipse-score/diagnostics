@@ -1,83 +1,24 @@
-# ReadDID Provider Prototype
+# ReadDataByIdentifier adapter
 
-The binding exposes existing C++ `ReadDataByIdentifier` handlers as read-only Core data resources.
-The example registers `application.version` on `score-diagnostics`, hosted on `score-demo`.
-It uses the UTF-8 encoding, so its HTTP data envelope is `{"value":"1.0.0"}`.
+The Core C ABI and its C++17 binding are provided by opensovd-core. This
+directory implements only the S-CORE adapter: register a
+`score::mw::diag::uds::ReadDataByIdentifier` handler with
+`RegisterReadDataByIdentifier`, passing a Core registry and reader options.
+The Rust demonstration host lends its registry to one C registration entry
+point; it does not implement a data-reader FFI.
 
-## Ownership and ABI
+The adapter dispatches the handler on a worker and waits for its future without
+blocking the Rust runtime. Dispatch to the same handler is serialized. The
+`max_pending` reader option limits active requests across all registrations of
+the same handler; it defaults to eight and must agree across those registrations.
+Cancellation requests the handler's stop token. A handler must return from `Read` promptly
+and honor the token, including when a read is waiting for dispatch.
 
-- C++ callers register a non-null shared handler with `RegisterReadDataByIdentifier`. The returned reader handle owns it.
-- `score_diag_read_start` takes a valid reader, callback, and callback context. The caller must keep the reader alive until start returns.
-- Start transfers the context to exactly one callback, including allocation/thread-start failures and saturation. A null request means synchronous failure completion, not an unconsumed context.
-- Reader and request handles are distinct opaque types on both sides (`#[repr(C)]` zero-sized structs in Rust), so they cannot be swapped.
-- `ScoreDiagReadStatus` is a `uint8_t` with fixed values; Rust mirrors it as a `#[repr(u8)]` enum, read_did.cpp `static_assert`s size and values, and unknown values map to FAILED.
-- The callback receives OK, NRC, CANCELLED, FAILED, or BUSY. Data is borrowed only for callback duration; Rust copies it before returning. C++ errors that are not NRCs become FAILED.
-- A request retains shared handler state independently of the registration handle. Releasing registration prevents further use of that handle but does not invalidate started reads.
-- Cancel and release are separate operations. The caller must not use a released handle; cancel/release on one request must not race each other. Rust's uniquely owned request guard cancels before release on every exit path.
-- A bounded worker waits on the interruptible C++ future, never on the Tokio executor. At most eight requests may be outstanding per handler; additional starts complete BUSY without a new worker.
-- The handler's Read dispatch is serialized. Read must return its future promptly; the bridge cannot interrupt a handler blocked inside Read itself. Future waiting is interruptible even if the eventual producer ignores cancellation.
-- C++ catches application exceptions before callback completion. The callback must not throw. Rust's callback consumes its boxed channel sender once and does not unwrap fallible operations; Rust panics must not unwind across C.
+The returned bytes are encoded as a JSON string inside `{"value": ...}`.
+Quotes, backslashes and control characters are escaped; Core checks UTF-8 and
+the JSON before completing the read. NRC 0x31 becomes Core's not-found status
+and HTTP 404. Other NRCs and invalid UTF-8 produce an internal error.
 
-The Rust Handler Send/Sync implementations rely on immutable opaque handles, C++ shared ownership, atomic request accounting,
-and the dispatch mutex. A Request has a single owner and is movable between threads; it is deliberately not Sync.
-The boxed channel sender survives dropped receivers until the worker completes cancellation, so late completion cannot access freed Rust state.
-
-## Scope and Limitations
-
-This is an in-process example, not remote application registration. The asynchronous demo reader serves
-`application.version` and the scheduling tests.
-The Bazel integration is root-only/dev-only and is not exported to downstream modules.
-The worker model is bounded per handler, not a production shared executor. Producers must cooperate with stop tokens to release their own work.
-
-Only unrestricted reads are supported. The shim explicitly supplies Default/Physical metadata, locked security and unknown addresses.
-It does not populate session/security from HTTP headers or claim to propagate authenticated UDS context.
-Reads fail with a typed `ReadError` (NRC, busy, cancelled, timeout, failed), which is converted to Core's `DataError`.
-Core's current `DataError` has no variants for access denied, conflict, busy or timeout, so only NRC 0x31
-(requestOutOfRange) becomes `NotFound` (HTTP 404). All other failures become `Internal` (HTTP 500) with the message
-`UDS NRC 0xXX` or the failure kind. Mapping e.g. 0x33 to 403, 0x22 to 409, 0x21/busy to 503 and timeout to 504
-needs a typed provider error in Core; see issue #57.
-The gateway installs a subscriber from OpenSOVD's crate index so upstream HTTP 500 details are retained in logs, with filtering controlled by `RUST_LOG`.
-
-Application registration, application-owned data sources, value codecs, WriteDID, routines, fault-lib, process registration, and authenticated context
-mapping are tracked in [Use cases: v1.0+](https://github.com/eclipse-score/inc_diagnostics/issues/67).
-
-## Checks
-
-```sh
-bazel test --config=score_diag_x86_64_linux //score/opensovd-core:read_did_bridge_test //score/opensovd-core:application_registration_test
-```
-
-The C++ tests cover request lifetime, metadata, byte copying and cancellation with a real unresolved promise.
-The Rust tests cover NRCs, encodings, timeout, dropped reads, saturation and executor responsiveness. Pending reads use a
-test-only C++ reader (`read_did_test_support`) that completes on request, so the tests wait for observed state, not time.
-The HTTP tests exercise the registered application through the actual example topology, alone and with an
-unreachable upstream.
-
-## Local Walkthrough
-
-Start the gateway in one terminal (loopback only, no production authorization). Every endpoint
-but `version-info` and `authorize` requires a bearer token, which the gateway does not verify:
-this placeholder mirrors the default security plugin of the CDA until S-CORE has an identity.
-Production uses `--auth-jwks` and `--auth-issuer` (public keys only). With `SOVD_UPSTREAM_URL` it
-forwards everything it does not host, for example to a CDA, and lists the CDA's entities next to its own:
-
-```sh
-SOVD_UPSTREAM_URL=http://127.0.0.1:20002/vehicle/v15 \
-  bazel run --config=score_diag_x86_64_linux //score/opensovd-core:opensovd-gateway
-```
-
-Query it from another terminal. Get a token from the gateway's `authorize`, which does not check
-the credentials, and send it. The CDA accepts the same token when the gateway forwards it:
-
-```sh
-TOKEN=$(curl --fail -X POST http://127.0.0.1:7690/sovd/v1/authorize \
-  -d '{"client_id":"tester","client_secret":"secret"}' | jq -r .access_token)
-```
-
-```sh
-curl --fail -H "Authorization: Bearer $TOKEN" http://127.0.0.1:7690/sovd/v1/apps
-curl --fail -H "Authorization: Bearer $TOKEN" http://127.0.0.1:7690/sovd/v1/apps/score-diagnostics/data/application.version
-```
-
-The version read contains `data.value: "1.0.0"`. `//score/opensovd-cda:integration_test` starts a CDA and the
-gateway, discovers the CDA's apps through the gateway and reads their data through it.
+The host is a loopback-only demonstration, not an authenticated production
+gateway. See [the host README](../README.md) for functionality absent from this
+draft.

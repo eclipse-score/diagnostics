@@ -10,115 +10,52 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  ********************************************************************************/
-#include "score/opensovd-core/bridge/read_did_test_support.h"
-
-#include <memory>
-#include <mutex>
-#include <vector>
+#include "score/opensovd-core/bridge/read_did.h"
 
 namespace
 {
-using score::mw::diag::ByteVector;
-using score::mw::diag::Future;
-using score::mw::diag::Promise;
-using score::mw::diag::uds::MetaData;
-using score::mw::diag::uds::ReadDataByIdentifier;
-using score::mw::diag::uds::Result;
-
-/// Reader whose reads stay pending until the test completes them, so tests synchronize on state instead of time.
-class ControlledReader final : public ReadDataByIdentifier
+class FixtureReader final : public score::mw::diag::uds::ReadDataByIdentifier
 {
   public:
-    ControlledReader() : ReadDataByIdentifier{} {}
+    explicit FixtureReader(std::uint8_t fixture) : fixture_{fixture} {}
 
-    Future<Result<ByteVector>> Read(const MetaData&, score::cpp::stop_token token) override
+    score::mw::diag::Future<score::mw::diag::uds::Result<score::mw::diag::ByteVector>> Read(
+        const score::mw::diag::uds::MetaData&,
+        score::cpp::stop_token) override
     {
-        std::lock_guard<std::mutex> guard{mutex_};
-        Promise<Result<ByteVector>> promise;
-        auto future = promise.GetInterruptibleFuture().value();
-        promises_.push_back(std::move(promise));
-        tokens_.push_back(token);
-        return future;
-    }
-
-    std::size_t Started()
-    {
-        std::lock_guard<std::mutex> guard{mutex_};
-        return tokens_.size();
-    }
-
-    std::size_t Stopped()
-    {
-        std::lock_guard<std::mutex> guard{mutex_};
-        std::size_t stopped{0U};
-        for (const auto& token : tokens_)
-        {
-            if (token.stop_requested())
-            {
-                ++stopped;
-            }
-        }
-        return stopped;
-    }
-
-    void Complete()
-    {
-        std::vector<Promise<Result<ByteVector>>> promises;
-        {
-            std::lock_guard<std::mutex> guard{mutex_};
-            promises = std::move(promises_);
-        }
-        for (auto& promise : promises)
-        {
-            score::cpp::ignore = promise.SetValue(Result<ByteVector>{ByteVector{std::byte{0x6f}, std::byte{0x6b}}});
-        }
+        using score::mw::diag::ByteVector;
+        using score::mw::diag::uds::Result;
+        ByteVector value = fixture_ == 0U ? ByteVector{std::byte{0xff}}
+                                          : ByteVector{std::byte{0x22},
+                                                       std::byte{0x5c},
+                                                       std::byte{0x0a},
+                                                       std::byte{0x00},
+                                                       std::byte{0xc3},
+                                                       std::byte{0xa9}};
+        return score::mw::diag::WrapAsFuture(Result<ByteVector>{std::move(value)});
     }
 
   private:
-    std::mutex mutex_;
-    std::vector<Promise<Result<ByteVector>>> promises_;
-    std::vector<score::cpp::stop_token> tokens_;
+    std::uint8_t fixture_;
 };
 }  // namespace
 
-struct ScoreDiagTestControl
+extern "C" opensovd_status score_diag_register_fixture(opensovd_registry* registry, std::uint8_t fixture) noexcept
 {
-    std::shared_ptr<ControlledReader> reader;
-};
-
-extern "C" ScoreDiagTestControl* score_diag_test_control_create(void)
-{
-    return new ScoreDiagTestControl{std::make_shared<ControlledReader>()};
-}
-
-extern "C" ScoreDiagStatus score_diag_test_control_register(const ScoreDiagTestControl* control, ScoreDiagReader** out)
-{
-    *out = nullptr;
-    auto reader = score::opensovd::bridge::RegisterReadDataByIdentifier(control->reader);
-    if (!reader.has_value())
+    try
     {
-        return SCORE_DIAG_FAILED;
+        ::opensovd::ReaderOptions options;
+        options.entity = "score-diagnostics";
+        options.id = "application.version";
+        options.name = "Application Version";
+        options.category = "identData";
+        options.timeout_ms = 2000U;
+        return score::opensovd::bridge::RegisterReadDataByIdentifier(
+            registry, options, std::make_shared<FixtureReader>(fixture));
     }
-    *out = reader.value();
-    return SCORE_DIAG_OK;
-}
-
-extern "C" size_t score_diag_test_control_started(const ScoreDiagTestControl* control)
-{
-    return control->reader->Started();
-}
-
-extern "C" size_t score_diag_test_control_stopped(const ScoreDiagTestControl* control)
-{
-    return control->reader->Stopped();
-}
-
-extern "C" void score_diag_test_control_complete(ScoreDiagTestControl* control)
-{
-    control->reader->Complete();
-}
-
-extern "C" void score_diag_test_control_release(ScoreDiagTestControl* control)
-{
-    delete control;
+    // Test registration is a C ABI boundary.
+    catch (...)
+    {
+        return OPENSOVD_INVALID_ARGUMENT;
+    }
 }

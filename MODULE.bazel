@@ -50,15 +50,14 @@ http_archive(
     urls = ["https://github.com/eclipse-opensovd/mbedtls-rs/archive/550462fca12e67d7581085d0417aa11371029c84.tar.gz"],
 )
 
-# opensovd-core feat/score-integration, which contains eclipse-opensovd/opensovd-core#304. It includes the
-# embeddable gateway runner, the public mDNS target, the public client, server and shared dependency
-# targets, Client::authorize, Core-owned platform settings for crate dependencies on QNX and
-# Core's own QNX patches of external crates.
+# The Core C and C++ data reader binding, proposed in eclipse-opensovd/opensovd-core#348.
 http_archive(
     name = "opensovd_core",
-    integrity = "sha256-Lp8pB/34/5vbG8B6GH/x0/s2NtAyxbUpwLh0oF0yvfI=",
-    strip_prefix = "opensovd-core-d5627fd163f66496ac0e89a4d0718dd94b78bcc7",
-    urls = ["https://github.com/eclipse-opensovd/opensovd-core/archive/d5627fd163f66496ac0e89a4d0718dd94b78bcc7.tar.gz"],
+    integrity = "sha256-b2SXTPEPHv3dwVUWoFZfL55L8rDPg7NgaGnay2MfWQM=",
+    patch_args = ["-p1"],
+    patches = ["//patches:opensovd-core-ferrocene.patch"],
+    strip_prefix = "opensovd-core-c6deaff9e461da44ac1b16cea36837307e4be4bf",
+    urls = ["https://github.com/eclipse-opensovd/opensovd-core/archive/c6deaff9e461da44ac1b16cea36837307e4be4bf.tar.gz"],
 )
 
 bazel_dep(name = "bazel_skylib", version = "1.9.2")
@@ -76,34 +75,6 @@ bazel_dep(name = "rules_pkg", version = "1.1.0")
 # hub, and its own lockfile here: the upstream lockfiles are pinned for other rules_rust versions and
 # other repository names.
 core_crates = use_extension("//bazel/crates:core_extension.bzl", "crate")
-core_crates.render_config(platforms_template = "@opensovd_core//bazel:{triple}")
-core_crates.annotation(
-    crate = "aws-lc-sys",
-    patch_args = ["-p1"],
-    patches = [
-        "@opensovd_core//:patches/aws-lc-sys/001-qnx-compiler.patch",
-        "@opensovd_core//:patches/aws-lc-sys/002-qnx-aarch64-cpuid.patch",
-    ],
-    version = "=0.47.0",
-)
-core_crates.annotation(
-    crate = "if-addrs",
-    patch_args = ["-p1"],
-    patches = ["@opensovd_core//:patches/if-addrs/001-qnx-platforms.patch"],
-    version = "=0.15.0",
-)
-core_crates.annotation(
-    crate = "libc",
-    patch_args = ["-p1"],
-    patches = ["@opensovd_core//:patches/libc/001-qnx800-target-cfg.patch"],
-    version = "=0.2.191",
-)
-core_crates.annotation(
-    crate = "socket-pktinfo",
-    patch_args = ["-p1"],
-    patches = ["@opensovd_core//:patches/socket-pktinfo/001-qnx-platforms.patch"],
-    version = "=0.4.1",
-)
 core_crates.from_cargo(
     name = "crate_index",
     cargo_lockfile = "@opensovd_core//:Cargo.lock",
@@ -113,10 +84,8 @@ core_crates.from_cargo(
     supported_platform_triples = [
         "aarch64-apple-darwin",
         "aarch64-unknown-linux-gnu",
-        "aarch64-unknown-nto-qnx710",
         "wasm32-unknown-unknown",
         "wasm32-wasip1",
-        "x86_64-pc-nto-qnx710",
         "x86_64-pc-windows-msvc",
         "x86_64-unknown-linux-gnu",
         "x86_64-unknown-nixos-gnu",
