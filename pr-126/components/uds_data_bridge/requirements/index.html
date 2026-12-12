@@ -582,7 +582,7 @@ html[data-theme="dark"] .score-testcase-result--disabled {
 </style>
 <section id="requirements">
 <span id="uds-data-bridge-requirements"></span><h1>Requirements<a class="headerlink" href="#requirements" title="Link to this heading">#</a></h1>
-<div class="need_container docutils container" id="SNCB-2b520893">
+<div class="need_container docutils container" id="SNCB-3917aaca">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_document table" id="doc__uds_data_bridge_requirements">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -629,7 +629,55 @@ html[data-theme="dark"] .score-testcase-result--disabled {
 </div>
 <section id="functional-requirements">
 <h2>Functional Requirements<a class="headerlink" href="#functional-requirements" title="Link to this heading">#</a></h2>
-<div class="need_container docutils container" id="SNCB-c2c61250">
+<div class="need_container docutils container" id="SNCB-09a5bc19">
+<div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__uds_data_bridge__c_cpp_interface">
+<tbody>
+<tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
+<div class="line"><span><span class="needs_title"><span class="needs_data">C and C++ Interface</span></span></span></div>
+</div>
+</td>
+<td class="head_center" colspan="2"><div class="needs_head line-block">
+<div class="line"><span><span class="needs_status"><span class="needs_label">status: </span><span class="needs_data">invalid</span></span></span></div>
+<div class="line"><span><span class="needs_security"><span class="needs_label">security: </span><span class="needs_data">NO</span></span></span></div>
+<div class="line"><span><span class="needs_safety"><span class="needs_label">safety: </span><span class="needs_data">QM</span></span></span></div>
+</div>
+</td>
+<td class="head_right" colspan="2"><div class="needs_head_right line-block">
+<div class="line"><span><span class="needs needs_collapse" id="target__show__meta"><span class="needs collapsed"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-down-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="8 12 12 16 16 12"></polyline><line x1="12" y1="8" x2="12" y2="16"></line></svg></span><span class="needs visible collapse_is_hidden"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right-circle"><circle cx="12" cy="12" r="10"></circle><polyline points="12 16 16 12 12 8"></polyline><line x1="8" y1="12" x2="16" y2="12"></line></svg></span></span></span></div>
+</div>
+</td>
+</tr>
+<tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
+<div class="line"><span><span><div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_diagnostics</span></span></div>
+<div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Interface</span></span></div>
+<div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
+</span></span></div>
+<div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/diagnostics/requirements/index.html#feat_req__diagnostics__sovd_server">feat_req__diagnostics__sovd_server</a></span></span></div>
+<div class="line">satisfied by: <span class="satisfied_by"><span><a class="reference internal" href="../index.html#comp__uds_data_bridge" title="comp_req__uds_data_bridge__c_cpp_interface">comp__uds_data_bridge</a></span></span></div>
+</span></div>
+</div>
+</td>
+<td class="meta" colspan="3"></td>
+</tr>
+<tr class="content row-odd"><td class="content" colspan="6"><p>OpenSOVD Core shall provide its data reader interface to C and C++17 components through a versioned C ABI,
+generated from Core, and a C++17 binding on top of that C ABI. Both shall be part of Core, so that the
+UDS data bridge does not need an FFI or binding of its own.</p></td>
+</tr>
+<tr class="footer row-even"><td class="footer_left" colspan="2"><div class="needs_footer_left line-block">
+<div class="line"><span><span class="needs-id"><a class="reference internal" href="#comp_req__uds_data_bridge__c_cpp_interface" title="comp_req__uds_data_bridge__c_cpp_interface">comp_req__uds_data_bridge__c_cpp_interface</a></span></span></div>
+</div>
+</td>
+<td class="footer" colspan="2"><div class="needs_footer line-block">
+<div class="line"><span><span class="needs_type_name"><span class="needs_data">Component Requirement</span></span></span></div>
+</div>
+</td>
+<td class="footer_right" colspan="2"></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="need_container docutils container" id="SNCB-aac1a8d7">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__uds_data_bridge__read_handlers">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -650,8 +698,8 @@ html[data-theme="dark"] .score-testcase-result--disabled {
 <tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
 <div class="line"><span><span><div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_diagnostics</span></span></div>
 <div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
-<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/d9bd8e17dcc312d0b6ebbc3040c7e1f03e4a55d9/score/opensovd-core/bridge/read_did.cpp#L181">score/opensovd-core/bridge/read_did.cpp:181</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/d9bd8e17dcc312d0b6ebbc3040c7e1f03e4a55d9/score/opensovd-core/bridge/read_did.rs#L219">score/opensovd-core/bridge/read_did.rs:219</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/d9bd8e17dcc312d0b6ebbc3040c7e1f03e4a55d9/score/opensovd-core/src/main.rs#L37">score/opensovd-core/src/main.rs:37</a></span></span></div>
-<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/d9bd8e17dcc312d0b6ebbc3040c7e1f03e4a55d9/score/opensovd-core/bridge/read_did.rs#L389">read_did::tests::cpp_handler_returns_bytes_and_nrc<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/d9bd8e17dcc312d0b6ebbc3040c7e1f03e4a55d9/score/opensovd-core/src/main.rs#L246">tests::registered_application_is_discoverable_and_serves_data<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/d9bd8e17dcc312d0b6ebbc3040c7e1f03e4a55d9/score/opensovd-core/bridge/read_did_test.cpp#L223">ReadDidBridge__PendingReadSurvivesRegistrationRelease<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
+<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/b2509794078e69062ab66c304fdfa77b6209692d/score/opensovd-core/bridge/read_did.cpp#L181">score/opensovd-core/bridge/read_did.cpp:181</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/b2509794078e69062ab66c304fdfa77b6209692d/score/opensovd-core/bridge/read_did.rs#L219">score/opensovd-core/bridge/read_did.rs:219</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/b2509794078e69062ab66c304fdfa77b6209692d/score/opensovd-core/src/main.rs#L37">score/opensovd-core/src/main.rs:37</a></span></span></div>
+<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/b2509794078e69062ab66c304fdfa77b6209692d/score/opensovd-core/bridge/read_did.rs#L389">read_did::tests::cpp_handler_returns_bytes_and_nrc<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/b2509794078e69062ab66c304fdfa77b6209692d/score/opensovd-core/src/main.rs#L246">tests::registered_application_is_discoverable_and_serves_data<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/b2509794078e69062ab66c304fdfa77b6209692d/score/opensovd-core/bridge/read_did_test.cpp#L223">ReadDidBridge__PendingReadSurvivesRegistrationRelease<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/diagnostics/requirements/index.html#feat_req__diagnostics__sovd_server">feat_req__diagnostics__sovd_server</a></span></span></div>
@@ -678,7 +726,7 @@ html[data-theme="dark"] .score-testcase-result--disabled {
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-15ac2832">
+<div class="need_container docutils container" id="SNCB-7f9fe3bb">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__uds_data_bridge__utf8_data">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -699,8 +747,8 @@ html[data-theme="dark"] .score-testcase-result--disabled {
 <tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
 <div class="line"><span><span><div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_diagnostics</span></span></div>
 <div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
-<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/d9bd8e17dcc312d0b6ebbc3040c7e1f03e4a55d9/score/opensovd-core/bridge/read_did.rs#L267">score/opensovd-core/bridge/read_did.rs:267</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/d9bd8e17dcc312d0b6ebbc3040c7e1f03e4a55d9/score/opensovd-core/src/main.rs#L37">score/opensovd-core/src/main.rs:37</a></span></span></div>
-<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/d9bd8e17dcc312d0b6ebbc3040c7e1f03e4a55d9/score/opensovd-core/bridge/read_did.rs#L405">read_did::tests::non_utf8_payload_is_an_error<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/d9bd8e17dcc312d0b6ebbc3040c7e1f03e4a55d9/score/opensovd-core/bridge/read_did.rs#L398">read_did::tests::utf8_payload_renders_as_string<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/d9bd8e17dcc312d0b6ebbc3040c7e1f03e4a55d9/score/opensovd-core/src/main.rs#L246">tests::registered_application_is_discoverable_and_serves_data<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
+<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/b2509794078e69062ab66c304fdfa77b6209692d/score/opensovd-core/bridge/read_did.rs#L267">score/opensovd-core/bridge/read_did.rs:267</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/b2509794078e69062ab66c304fdfa77b6209692d/score/opensovd-core/src/main.rs#L37">score/opensovd-core/src/main.rs:37</a></span></span></div>
+<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/b2509794078e69062ab66c304fdfa77b6209692d/score/opensovd-core/bridge/read_did.rs#L405">read_did::tests::non_utf8_payload_is_an_error<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/b2509794078e69062ab66c304fdfa77b6209692d/score/opensovd-core/bridge/read_did.rs#L398">read_did::tests::utf8_payload_renders_as_string<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/b2509794078e69062ab66c304fdfa77b6209692d/score/opensovd-core/src/main.rs#L246">tests::registered_application_is_discoverable_and_serves_data<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/diagnostics/requirements/index.html#feat_req__diagnostics__sovd_server">feat_req__diagnostics__sovd_server</a></span></span></div>
@@ -727,7 +775,7 @@ shall return an error instead of a value when the payload is not valid UTF-8.</p
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-1874a154">
+<div class="need_container docutils container" id="SNCB-101ec2a9">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__uds_data_bridge__octet_stream_data">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -774,7 +822,7 @@ HTTP Accept header of the request asks for it.</p></td>
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-8e323dc2">
+<div class="need_container docutils container" id="SNCB-d90fba94">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__uds_data_bridge__nrc_errors">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -795,8 +843,8 @@ HTTP Accept header of the request asks for it.</p></td>
 <tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
 <div class="line"><span><span><div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_diagnostics</span></span></div>
 <div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
-<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/d9bd8e17dcc312d0b6ebbc3040c7e1f03e4a55d9/score/opensovd-core/bridge/read_did.cpp#L181">score/opensovd-core/bridge/read_did.cpp:181</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/d9bd8e17dcc312d0b6ebbc3040c7e1f03e4a55d9/score/opensovd-core/bridge/read_did.rs#L125">score/opensovd-core/bridge/read_did.rs:125</a></span></span></div>
-<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/d9bd8e17dcc312d0b6ebbc3040c7e1f03e4a55d9/score/opensovd-core/bridge/read_did.rs#L389">read_did::tests::cpp_handler_returns_bytes_and_nrc<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/d9bd8e17dcc312d0b6ebbc3040c7e1f03e4a55d9/score/opensovd-core/bridge/read_did.rs#L368">read_did::tests::read_errors_keep_nrc_and_map_out_of_range_to_not_found<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
+<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/b2509794078e69062ab66c304fdfa77b6209692d/score/opensovd-core/bridge/read_did.cpp#L181">score/opensovd-core/bridge/read_did.cpp:181</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/b2509794078e69062ab66c304fdfa77b6209692d/score/opensovd-core/bridge/read_did.rs#L125">score/opensovd-core/bridge/read_did.rs:125</a></span></span></div>
+<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/b2509794078e69062ab66c304fdfa77b6209692d/score/opensovd-core/bridge/read_did.rs#L389">read_did::tests::cpp_handler_returns_bytes_and_nrc<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/b2509794078e69062ab66c304fdfa77b6209692d/score/opensovd-core/bridge/read_did.rs#L368">read_did::tests::read_errors_keep_nrc_and_map_out_of_range_to_not_found<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/diagnostics/requirements/index.html#feat_req__diagnostics__sovd_server">feat_req__diagnostics__sovd_server</a></span></span></div>
@@ -823,7 +871,7 @@ and shall include the NRC in the error of every other negative response.</p></td
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-690570ce">
+<div class="need_container docutils container" id="SNCB-e1669e2c">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__uds_data_bridge__read_timeout">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -844,8 +892,8 @@ and shall include the NRC in the error of every other negative response.</p></td
 <tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
 <div class="line"><span><span><div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_diagnostics</span></span></div>
 <div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
-<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/d9bd8e17dcc312d0b6ebbc3040c7e1f03e4a55d9/score/opensovd-core/bridge/read_did.rs#L163">score/opensovd-core/bridge/read_did.rs:163</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/d9bd8e17dcc312d0b6ebbc3040c7e1f03e4a55d9/score/opensovd-core/bridge/read_did.rs#L219">score/opensovd-core/bridge/read_did.rs:219</a></span></span></div>
-<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/d9bd8e17dcc312d0b6ebbc3040c7e1f03e4a55d9/score/opensovd-core/bridge/read_did.rs#L425">read_did::tests::completed_read_does_not_cancel_retained_token<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/d9bd8e17dcc312d0b6ebbc3040c7e1f03e4a55d9/score/opensovd-core/bridge/read_did.rs#L437">read_did::tests::timeout_and_dropped_read_cancel_safely<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/d9bd8e17dcc312d0b6ebbc3040c7e1f03e4a55d9/score/opensovd-core/bridge/read_did_test.cpp#L252">ReadDidBridge__CancellationCompletesOnceAndStopsHandlerToken<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/d9bd8e17dcc312d0b6ebbc3040c7e1f03e4a55d9/score/opensovd-core/bridge/read_did_test.cpp#L275">ReadDidBridge__ReadCancelledWhileQueuedIsNotDispatched<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
+<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/b2509794078e69062ab66c304fdfa77b6209692d/score/opensovd-core/bridge/read_did.rs#L163">score/opensovd-core/bridge/read_did.rs:163</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/b2509794078e69062ab66c304fdfa77b6209692d/score/opensovd-core/bridge/read_did.rs#L219">score/opensovd-core/bridge/read_did.rs:219</a></span></span></div>
+<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/b2509794078e69062ab66c304fdfa77b6209692d/score/opensovd-core/bridge/read_did.rs#L425">read_did::tests::completed_read_does_not_cancel_retained_token<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/b2509794078e69062ab66c304fdfa77b6209692d/score/opensovd-core/bridge/read_did.rs#L437">read_did::tests::timeout_and_dropped_read_cancel_safely<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/b2509794078e69062ab66c304fdfa77b6209692d/score/opensovd-core/bridge/read_did_test.cpp#L252">ReadDidBridge__CancellationCompletesOnceAndStopsHandlerToken<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/b2509794078e69062ab66c304fdfa77b6209692d/score/opensovd-core/bridge/read_did_test.cpp#L275">ReadDidBridge__ReadCancelledWhileQueuedIsNotDispatched<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/diagnostics/requirements/index.html#feat_req__diagnostics__sovd_server">feat_req__diagnostics__sovd_server</a></span></span></div>
@@ -872,7 +920,7 @@ timeout configured for the data resource, and shall request the handler to stop.
 </table>
 </div>
 </div>
-<div class="need_container docutils container" id="SNCB-387e20cf">
+<div class="need_container docutils container" id="SNCB-b64dc1e8">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__uds_data_bridge__read_admission">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -893,8 +941,8 @@ timeout configured for the data resource, and shall request the handler to stop.
 <tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
 <div class="line"><span><span><div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_diagnostics</span></span></div>
 <div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Functional</span></span></div>
-<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/d9bd8e17dcc312d0b6ebbc3040c7e1f03e4a55d9/score/opensovd-core/bridge/read_did.cpp#L252">score/opensovd-core/bridge/read_did.cpp:252</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/d9bd8e17dcc312d0b6ebbc3040c7e1f03e4a55d9/score/opensovd-core/bridge/read_did.rs#L239">score/opensovd-core/bridge/read_did.rs:239</a></span></span></div>
-<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/d9bd8e17dcc312d0b6ebbc3040c7e1f03e4a55d9/score/opensovd-core/bridge/read_did.rs#L458">read_did::tests::saturated_handler_rejects_additional_work<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/d9bd8e17dcc312d0b6ebbc3040c7e1f03e4a55d9/score/opensovd-core/bridge/read_did_test.cpp#L303">ReadDidBridge__CompletedReadsDoNotHoldAdmissionUntilReleased<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/d9bd8e17dcc312d0b6ebbc3040c7e1f03e4a55d9/score/opensovd-core/bridge/read_did_test.cpp#L333">ReadDidBridge__RegistrationsOfOneHandlerShareAdmission<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
+<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/b2509794078e69062ab66c304fdfa77b6209692d/score/opensovd-core/bridge/read_did.cpp#L252">score/opensovd-core/bridge/read_did.cpp:252</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/b2509794078e69062ab66c304fdfa77b6209692d/score/opensovd-core/bridge/read_did.rs#L239">score/opensovd-core/bridge/read_did.rs:239</a></span></span></div>
+<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/b2509794078e69062ab66c304fdfa77b6209692d/score/opensovd-core/bridge/read_did.rs#L458">read_did::tests::saturated_handler_rejects_additional_work<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/b2509794078e69062ab66c304fdfa77b6209692d/score/opensovd-core/bridge/read_did_test.cpp#L303">ReadDidBridge__CompletedReadsDoNotHoldAdmissionUntilReleased<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/b2509794078e69062ab66c304fdfa77b6209692d/score/opensovd-core/bridge/read_did_test.cpp#L333">ReadDidBridge__RegistrationsOfOneHandlerShareAdmission<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/diagnostics/requirements/index.html#feat_req__diagnostics__sovd_server">feat_req__diagnostics__sovd_server</a></span></span></div>
@@ -925,7 +973,7 @@ with 8 as the default.</p></td>
 </section>
 <section id="non-functional-requirements">
 <h2>Non-Functional Requirements<a class="headerlink" href="#non-functional-requirements" title="Link to this heading">#</a></h2>
-<div class="need_container docutils container" id="SNCB-5be7ad04">
+<div class="need_container docutils container" id="SNCB-5fb39afe">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp_req table" id="comp_req__uds_data_bridge__non_blocking_reads">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -946,8 +994,8 @@ with 8 as the default.</p></td>
 <tr class="meta row-even"><td class="meta" colspan="3"><div class="needs_meta_left line-block">
 <div class="line"><span><span><div class="line"><span class="needs_bazel_module"><span class="needs_label">bazel_module: </span><span class="needs_data">score_diagnostics</span></span></div>
 <div class="line"><span class="needs_reqtype"><span class="needs_label">reqtype: </span><span class="needs_data">Non-Functional</span></span></div>
-<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/d9bd8e17dcc312d0b6ebbc3040c7e1f03e4a55d9/score/opensovd-core/bridge/read_did.cpp#L252">score/opensovd-core/bridge/read_did.cpp:252</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/d9bd8e17dcc312d0b6ebbc3040c7e1f03e4a55d9/score/opensovd-core/bridge/read_did.rs#L219">score/opensovd-core/bridge/read_did.rs:219</a></span></span></div>
-<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/d9bd8e17dcc312d0b6ebbc3040c7e1f03e4a55d9/score/opensovd-core/bridge/read_did.rs#L411">read_did::tests::pending_read_does_not_block_runtime<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
+<div class="line"><span class="needs_source_code_link"><span class="needs_label">source_code_link: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/b2509794078e69062ab66c304fdfa77b6209692d/score/opensovd-core/bridge/read_did.cpp#L252">score/opensovd-core/bridge/read_did.cpp:252</a><em>; </em><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/b2509794078e69062ab66c304fdfa77b6209692d/score/opensovd-core/bridge/read_did.rs#L219">score/opensovd-core/bridge/read_did.rs:219</a></span></span></div>
+<div class="line"><span class="needs_testlink"><span class="needs_label">testlink: </span><span class="needs_data"><a class="reference external" href="https://github.com/eclipse-score/diagnostics/blob/b2509794078e69062ab66c304fdfa77b6209692d/score/opensovd-core/bridge/read_did.rs#L411">read_did::tests::pending_read_does_not_block_runtime<span class="score-testcase-result score-testcase-result--passed"> (passed)</span></a></span></span></div>
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">derived from: <span class="derived_from"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/diagnostics/requirements/index.html#feat_req__diagnostics__sovd_server">feat_req__diagnostics__sovd_server</a></span></span></div>
@@ -976,7 +1024,7 @@ with 8 as the default.</p></td>
 </section>
 <section id="assumptions-of-use-aou">
 <h2>Assumptions of Use (AoU)<a class="headerlink" href="#assumptions-of-use-aou" title="Link to this heading">#</a></h2>
-<div class="need_container docutils container" id="SNCB-fec3a16d">
+<div class="need_container docutils container" id="SNCB-f1365c4a">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_aou_req table" id="aou_req__uds_data_bridge__handler_contract">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">

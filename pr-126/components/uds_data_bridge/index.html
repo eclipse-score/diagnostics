@@ -535,7 +535,7 @@
                   
   <section id="uds-data-bridge">
 <h1>UDS Data Bridge<a class="headerlink" href="#uds-data-bridge" title="Link to this heading">#</a></h1>
-<div class="need_container docutils container" id="SNCB-7a73e9c1">
+<div class="need_container docutils container" id="SNCB-8fd0d5c5">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_document table" id="doc__uds_data_bridge">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -597,7 +597,7 @@ without a second implementation (<a class="external_link reference external" hre
 </section>
 <section id="component">
 <h2>Component<a class="headerlink" href="#component" title="Link to this heading">#</a></h2>
-<div class="need_container docutils container" id="SNCB-970f6dfd">
+<div class="need_container docutils container" id="SNCB-540b6c8c">
 <div class="pst-scrollable-table-container"><table class="need needs_grid_complex needs_layout_score needs_style_none needs_type_comp table" id="comp__uds_data_bridge">
 <tbody>
 <tr class="head row-odd"><td class="head_left" colspan="2"><div class="needs_head_left line-block">
@@ -621,7 +621,7 @@ without a second implementation (<a class="external_link reference external" hre
 <div class="line"><span class="needs_version"><span class="needs_label">version: </span>1</span></div>
 </span></span></div>
 <div class="line"><span><div class="line">belongs to: <span class="belongs_to"><span><a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/diagnostics/architecture/index.html#feat__diagnostics">feat__diagnostics</a></span></span></div>
-<div class="line">satisfies: <span class="satisfied_by"><span><a class="reference internal" href="requirements/index.html#comp_req__uds_data_bridge__non_blocking_reads" title="comp__uds_data_bridge">comp_req__uds_data_bridge__non_blocking_reads</a>, <a class="reference internal" href="requirements/index.html#comp_req__uds_data_bridge__nrc_errors" title="comp__uds_data_bridge">comp_req__uds_data_bridge__nrc_errors</a>, <a class="reference internal" href="requirements/index.html#comp_req__uds_data_bridge__octet_stream_data" title="comp__uds_data_bridge">comp_req__uds_data_bridge__octet_stream_data</a>, <a class="reference internal" href="requirements/index.html#comp_req__uds_data_bridge__read_admission" title="comp__uds_data_bridge">comp_req__uds_data_bridge__read_admission</a>, <a class="reference internal" href="requirements/index.html#comp_req__uds_data_bridge__read_handlers" title="comp__uds_data_bridge">comp_req__uds_data_bridge__read_handlers</a>, <a class="reference internal" href="requirements/index.html#comp_req__uds_data_bridge__read_timeout" title="comp__uds_data_bridge">comp_req__uds_data_bridge__read_timeout</a>, <a class="reference internal" href="requirements/index.html#comp_req__uds_data_bridge__utf8_data" title="comp__uds_data_bridge">comp_req__uds_data_bridge__utf8_data</a></span></span></div>
+<div class="line">satisfies: <span class="satisfied_by"><span><a class="reference internal" href="requirements/index.html#comp_req__uds_data_bridge__c_cpp_interface" title="comp__uds_data_bridge">comp_req__uds_data_bridge__c_cpp_interface</a>, <a class="reference internal" href="requirements/index.html#comp_req__uds_data_bridge__non_blocking_reads" title="comp__uds_data_bridge">comp_req__uds_data_bridge__non_blocking_reads</a>, <a class="reference internal" href="requirements/index.html#comp_req__uds_data_bridge__nrc_errors" title="comp__uds_data_bridge">comp_req__uds_data_bridge__nrc_errors</a>, <a class="reference internal" href="requirements/index.html#comp_req__uds_data_bridge__octet_stream_data" title="comp__uds_data_bridge">comp_req__uds_data_bridge__octet_stream_data</a>, <a class="reference internal" href="requirements/index.html#comp_req__uds_data_bridge__read_admission" title="comp__uds_data_bridge">comp_req__uds_data_bridge__read_admission</a>, <a class="reference internal" href="requirements/index.html#comp_req__uds_data_bridge__read_handlers" title="comp__uds_data_bridge">comp_req__uds_data_bridge__read_handlers</a>, <a class="reference internal" href="requirements/index.html#comp_req__uds_data_bridge__read_timeout" title="comp__uds_data_bridge">comp_req__uds_data_bridge__read_timeout</a>, <a class="reference internal" href="requirements/index.html#comp_req__uds_data_bridge__utf8_data" title="comp__uds_data_bridge">comp_req__uds_data_bridge__utf8_data</a></span></span></div>
 <div class="line">included by: <span class="includes"><span><a class="reference internal" href="../../module/index.html#mod__diagnostics" title="comp__uds_data_bridge">mod__diagnostics</a>, <a class="reference internal" href="../../module/index.html#mod_view_sta__module__diagnostics" title="comp__uds_data_bridge">mod_view_sta__module__diagnostics</a></span></span></div>
 </span></div>
 </div>
@@ -650,7 +650,11 @@ without a second implementation (<a class="external_link reference external" hre
 <p>The requirements describe only what this component adds on top of ISO 17978 (SOVD). Resources, methods, payload
 formats and error responses of the SOVD API itself are defined by the standard
 (<a class="external_link reference external" href="https://eclipse-score.github.io/score/main/features/diagnostics/requirements/index.html#feat_req__diagnostics__sovd_std">feat_req__diagnostics__sovd_std</a>) and are not repeated here.</p>
+<p>The intended interface split puts the generated C ABI and C++17 binding in OpenSOVD Core. This repository
+will carry only the S-CORE adapter, which implements the Core C++ data reader interface on top of
+<code class="docutils literal notranslate"><span class="pre">score::mw::diag::uds::ReadDataByIdentifier</span></code>. The current bridge still contains its own FFI.</p>
 <ul class="simple">
+<li><p><a class="reference internal" href="requirements/index.html#comp_req__uds_data_bridge__c_cpp_interface" title="comp_req__uds_data_bridge__c_cpp_interface"><em class="xref need">C and C++ Interface (comp_req__uds_data_bridge__c_cpp_interface)</em></a></p></li>
 <li><p><a class="reference internal" href="requirements/index.html#comp_req__uds_data_bridge__read_handlers" title="comp_req__uds_data_bridge__read_handlers"><em class="xref need">Data from UDS Handlers (comp_req__uds_data_bridge__read_handlers)</em></a></p></li>
 <li><p><a class="reference internal" href="requirements/index.html#comp_req__uds_data_bridge__utf8_data" title="comp_req__uds_data_bridge__utf8_data"><em class="xref need">Text Data Values (comp_req__uds_data_bridge__utf8_data)</em></a></p></li>
 <li><p><a class="reference internal" href="requirements/index.html#comp_req__uds_data_bridge__octet_stream_data" title="comp_req__uds_data_bridge__octet_stream_data"><em class="xref need">Binary Data Values (comp_req__uds_data_bridge__octet_stream_data)</em></a></p></li>
