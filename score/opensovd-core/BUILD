@@ -100,7 +100,7 @@ rust_test(
     ],
     crate_root = "//score/opensovd-core/tests:auth.rs",
     edition = "2021",
-    # The pinned Core revision has no embeddable gateway library.
+    # Core lacks the gateway library; re-enable this test before leaving draft.
     tags = ["manual"],
     deps = [
         "@opensovd_core//:axum",

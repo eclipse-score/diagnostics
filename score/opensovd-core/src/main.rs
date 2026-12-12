@@ -25,7 +25,7 @@ unsafe extern "C" {
     fn score_diag_register_demo(registry: *mut OpensovdRegistry, nrc: u8) -> u8;
 }
 
-// The pinned Core revision has no embeddable gateway or upstream support.
+// Core lacks the gateway library; re-enable these tests before leaving draft.
 #[cfg(any())]
 mod legacy_gateway_tests;
 

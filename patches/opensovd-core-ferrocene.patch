@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Contributors to the Eclipse Foundation
+# SPDX-License-Identifier: Apache-2.0
+
+diff --git a/opensovd-ffi/src/lib.rs b/opensovd-ffi/src/lib.rs
 --- a/opensovd-ffi/src/lib.rs
 +++ b/opensovd-ffi/src/lib.rs
 @@ -184,7 +184,7 @@ impl ReadableDataResource for Resource {
@@ -9,3 +13,15 @@
                  n.checked_add(1).filter(|m| *m <= reader.max_pending)
              })
              .map_err(|_| internal("reader busy"))?;
+diff --git a/opensovd-server/src/routes/bulk_data.rs b/opensovd-server/src/routes/bulk_data.rs
+--- a/opensovd-server/src/routes/bulk_data.rs
++++ b/opensovd-server/src/routes/bulk_data.rs
+@@ -159,7 +159,7 @@ impl TypedHeader for ContentDisposition {
+                     .to_str()
+                     .map_err(|_| axum_extra::headers::Error::invalid())?;
+                 let parts: Vec<&str> = s.split(';').collect();
+-                let disposition_type = parts.first().map_or_default(|s| s.trim().to_string());
++                let disposition_type = parts.first().map_or_else(String::new, |s| s.trim().to_string());
+                 let mut filename = None;
+                 let mut name = None;
+                 for part in parts.get(1..).unwrap_or(&[]) {
