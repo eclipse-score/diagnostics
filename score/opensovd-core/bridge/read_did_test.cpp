@@ -11,42 +11,79 @@
  * SPDX-License-Identifier: Apache-2.0
  ********************************************************************************/
 #include "score/opensovd-core/bridge/read_did.h"
+#include "score/mw/diag/uds/negative_response_code.h"
 
 #include <gtest/gtest.h>
 
 #include <chrono>
 #include <condition_variable>
-#include <cstdlib>
 #include <memory>
 #include <mutex>
-#include <new>
+#include <stdexcept>
+#include <string>
 #include <vector>
 
-// Allocations of the test thread fail while its flag is set, so that the C entry points reach their exception
-// paths. Other threads are not affected.
-thread_local bool g_fail_allocations = false;
-
-void* operator new(std::size_t size)
+struct Completion
 {
-    if (g_fail_allocations)
+    std::mutex mutex;
+    std::condition_variable changed;
+    bool done{false};
+    opensovd_read_status status{OPENSOVD_READ_FAILED};
+    std::uint32_t code{0U};
+    std::string json;
+
+    bool Wait()
     {
-        throw std::bad_alloc{};
+        std::unique_lock<std::mutex> guard{mutex};
+        return changed.wait_for(guard, std::chrono::seconds{2}, [this]() {
+            return done;
+        });
     }
-    if (void* memory = std::malloc(size == 0U ? 1U : size))
+};
+
+struct opensovd_read_request
+{
+    std::shared_ptr<Completion> result;
+};
+
+struct opensovd_registry
+{
+    std::vector<opensovd_data_reader> readers;
+    ~opensovd_registry()
     {
-        return memory;
+        for (auto& reader : readers)
+        {
+            reader.release(reader.context);
+        }
     }
-    throw std::bad_alloc{};
+};
+
+extern "C" opensovd_status opensovd_data_register(opensovd_registry* registry, const opensovd_data_reader* reader)
+{
+    registry->readers.push_back(*reader);
+    return OPENSOVD_OK;
 }
 
-void operator delete(void* memory) noexcept
+extern "C" opensovd_status opensovd_read_complete(opensovd_read_request* request,
+                                                  opensovd_read_status status,
+                                                  std::uint32_t code,
+                                                  const std::uint8_t* data,
+                                                  std::size_t size)
 {
-    std::free(memory);
-}
-
-void operator delete(void* memory, std::size_t) noexcept
-{
-    std::free(memory);
+    std::unique_ptr<opensovd_read_request> owned{request};
+    auto result = owned->result;
+    {
+        std::lock_guard<std::mutex> guard{result->mutex};
+        result->status = status;
+        result->code = code;
+        if (size != 0U)
+        {
+            result->json.assign(reinterpret_cast<const char*>(data), size);
+        }
+        result->done = true;
+    }
+    result->changed.notify_all();
+    return OPENSOVD_OK;
 }
 
 namespace
@@ -54,111 +91,38 @@ namespace
 using score::mw::diag::ByteVector;
 using score::mw::diag::Future;
 using score::mw::diag::uds::MetaData;
+using score::mw::diag::uds::NegativeResponseCode;
 using score::mw::diag::uds::ReadDataByIdentifier;
 using score::mw::diag::uds::Result;
 
-/// Outcome of one read. The completion callback and the test share it, so a timed-out test can return while a
-/// late callback is still pending without leaving the callback a dangling reference.
-class Completion
+struct Started
 {
-  public:
-    void Record(std::uint8_t status, const std::uint8_t* bytes, std::size_t size)
-    {
-        std::lock_guard<std::mutex> guard{mutex_};
-        status_ = status;
-        if (size != 0U)
-        {
-            bytes_.assign(bytes, bytes + size);
-        }
-        ++count_;
-        changed_.notify_one();
-    }
-
-    bool Wait()
-    {
-        std::unique_lock<std::mutex> guard{mutex_};
-        return changed_.wait_for(guard, std::chrono::seconds{2}, [this]() {
-            return count_ != 0U;
-        });
-    }
-
-    std::size_t Count()
-    {
-        std::lock_guard<std::mutex> guard{mutex_};
-        return count_;
-    }
-
-    std::uint8_t Status()
-    {
-        std::lock_guard<std::mutex> guard{mutex_};
-        return status_;
-    }
-
-    std::vector<std::uint8_t> Bytes()
-    {
-        std::lock_guard<std::mutex> guard{mutex_};
-        return bytes_;
-    }
-
-  private:
-    std::mutex mutex_;
-    std::condition_variable changed_;
-    std::size_t count_{0U};
-    std::uint8_t status_{SCORE_DIAG_READ_FAILED};
-    std::vector<std::uint8_t> bytes_;
+    opensovd_read_request* id;
+    std::shared_ptr<Completion> result;
 };
 
-using Pending = std::shared_ptr<Completion>;
-using ReaderHandle = std::unique_ptr<ScoreDiagReader, void (*)(ScoreDiagReader*)>;
-using RequestHandle = std::unique_ptr<ScoreDiagReadRequest, void (*)(ScoreDiagReadRequest*)>;
-
-void Complete(void* context, std::uint8_t status, std::uint8_t, const std::uint8_t* bytes, std::size_t size)
+Started Start(opensovd_data_reader& reader)
 {
-    std::unique_ptr<Pending> owned{static_cast<Pending*>(context)};
-    (*owned)->Record(status, bytes, size);
-}
-
-ReaderHandle Register(const std::shared_ptr<ReadDataByIdentifier>& handler)
-{
-    auto reader = score::opensovd::bridge::RegisterReadDataByIdentifier(handler);
-    EXPECT_TRUE(reader.has_value());
-    return ReaderHandle{reader.has_value() ? reader.value() : nullptr, score_diag_reader_release};
-}
-
-/// Starts a read. The completion context is reclaimed here when the read does not start, because the bridge
-/// then never calls the completion.
-ScoreDiagStatus TryStartRead(ScoreDiagReader* reader, const Pending& completion, ScoreDiagReadRequest** request)
-{
-    auto* context = new Pending{completion};
-    const auto status = score_diag_read_start(reader, context, Complete, request);
-    if (status != SCORE_DIAG_OK)
-    {
-        delete context;
-    }
-    return status;
-}
-
-RequestHandle StartRead(ScoreDiagReader* reader, const Pending& completion)
-{
-    ScoreDiagReadRequest* request = nullptr;
-    EXPECT_EQ(TryStartRead(reader, completion, &request), SCORE_DIAG_OK);
-    return RequestHandle{request, score_diag_read_release};
+    auto result = std::make_shared<Completion>();
+    auto* request = new opensovd_read_request{result};
+    reader.start(reader.context, request);
+    return {request, result};
 }
 
 class DeferredReader final : public ReadDataByIdentifier
 {
   public:
-    Future<Result<ByteVector>> Read(const MetaData& metadata, score::cpp::stop_token stop_token) override
+    Future<Result<ByteVector>> Read(const MetaData& metadata, score::cpp::stop_token token) override
     {
         std::lock_guard<std::mutex> guard{mutex};
         received_metadata = metadata;
-        received_token = stop_token;
+        received_token = token;
         invoked = true;
-        changed.notify_one();
+        changed.notify_all();
         return promise.GetInterruptibleFuture().value();
     }
 
-    bool WaitForInvocation()
+    bool Wait()
     {
         std::unique_lock<std::mutex> guard{mutex};
         return changed.wait_for(guard, std::chrono::seconds{2}, [this]() {
@@ -169,11 +133,22 @@ class DeferredReader final : public ReadDataByIdentifier
     score::mw::diag::Promise<Result<ByteVector>> promise;
     MetaData received_metadata;
     score::cpp::stop_token received_token;
-
-  private:
     std::mutex mutex;
     std::condition_variable changed;
     bool invoked{false};
+};
+
+class ImmediateReader final : public ReadDataByIdentifier
+{
+  public:
+    explicit ImmediateReader(NegativeResponseCode nrc) : nrc_{nrc} {}
+    Future<Result<ByteVector>> Read(const MetaData&, score::cpp::stop_token) override
+    {
+        return score::mw::diag::WrapAsFuture(Result<ByteVector>{score::MakeUnexpected(nrc_)});
+    }
+
+  private:
+    NegativeResponseCode nrc_;
 };
 
 class GatedReader final : public ReadDataByIdentifier
@@ -181,264 +156,231 @@ class GatedReader final : public ReadDataByIdentifier
   public:
     Future<Result<ByteVector>> Read(const MetaData&, score::cpp::stop_token) override
     {
-        std::unique_lock<std::mutex> guard{mutex};
-        ++invocations;
-        changed.notify_all();
-        changed.wait(guard, [this]() {
-            return open;
+        std::unique_lock<std::mutex> guard{mutex_};
+        ++invocations_;
+        changed_.notify_all();
+        changed_.wait(guard, [this]() {
+            return open_;
         });
-        return promise.GetInterruptibleFuture().value();
+        return promise_.GetInterruptibleFuture().value();
     }
-
-    bool WaitForInvocations(std::size_t count)
+    bool Wait()
     {
-        std::unique_lock<std::mutex> guard{mutex};
-        return changed.wait_for(guard, std::chrono::seconds{2}, [this, count]() {
-            return invocations >= count;
+        std::unique_lock<std::mutex> guard{mutex_};
+        return changed_.wait_for(guard, std::chrono::seconds{2}, [this]() {
+            return invocations_ != 0U;
         });
     }
-
     void Open()
     {
-        std::lock_guard<std::mutex> guard{mutex};
-        open = true;
-        changed.notify_all();
+        std::lock_guard<std::mutex> guard{mutex_};
+        open_ = true;
+        changed_.notify_all();
     }
-
     std::size_t Invocations()
     {
-        std::lock_guard<std::mutex> guard{mutex};
-        return invocations;
+        std::lock_guard<std::mutex> guard{mutex_};
+        return invocations_;
     }
 
-    score::mw::diag::Promise<Result<ByteVector>> promise;
-
   private:
-    std::mutex mutex;
-    std::condition_variable changed;
-    std::size_t invocations{0U};
-    bool open{false};
+    score::mw::diag::Promise<Result<ByteVector>> promise_;
+    std::mutex mutex_;
+    std::condition_variable changed_;
+    std::size_t invocations_{0U};
+    bool open_{false};
 };
 
-TEST(ReadDidBridge, PendingReadSurvivesRegistrationRelease)
+class ThrowingReader final : public ReadDataByIdentifier
 {
-    RecordProperty("PartiallyVerifies", "comp_req__uds_data_bridge__read_handlers");
-    RecordProperty("Description",
-                   "Check that a read started on a registered ReadDataByIdentifier handler completes with its data "
-                   "after the registration is released.");
+  public:
+    Future<Result<ByteVector>> Read(const MetaData&, score::cpp::stop_token) override
+    {
+        throw std::runtime_error{"handler failure"};
+    }
+};
+
+::opensovd::ReaderOptions Options()
+{
+    ::opensovd::ReaderOptions options;
+    options.entity = "test";
+    options.id = "value";
+    options.name = "Value";
+    return options;
+}
+
+TEST(ReadDidBridge, CompletesFutureAndEscapesJson)
+{
+    RecordProperty("PartiallyVerifies",
+                   "comp_req__uds_data_bridge__read_handlers, comp_req__uds_data_bridge__utf8_data");
+    RecordProperty("Description", "Check that a deferred handler result is encoded as a JSON string.");
     RecordProperty("TestType", "requirements-based");
     RecordProperty("DerivationTechnique", "requirements-analysis");
-
+    opensovd_registry registry;
     auto handler = std::make_shared<DeferredReader>();
-    auto reader = Register(handler);
-    auto reply = std::make_shared<Completion>();
-    auto request = StartRead(reader.get(), reply);
-    ASSERT_NE(request.get(), nullptr);
-    ASSERT_TRUE(handler->WaitForInvocation());
-    reader.reset();
+    ASSERT_EQ(score::opensovd::bridge::RegisterReadDataByIdentifier(&registry, Options(), handler), OPENSOVD_OK);
+    auto request = Start(registry.readers.at(0));
+    ASSERT_TRUE(handler->Wait());
     EXPECT_EQ(handler->received_metadata.session, score::mw::diag::uds::DiagnosticSession::Default);
     EXPECT_FALSE(handler->received_metadata.security_level.has_value());
     EXPECT_EQ(handler->received_metadata.addressing, score::mw::diag::uds::AddressingMode::Physical);
-    EXPECT_FALSE(handler->received_metadata.source_address.has_value());
-    EXPECT_FALSE(handler->received_metadata.target_address.has_value());
-    EXPECT_TRUE(
-        handler->promise.SetValue(Result<ByteVector>{ByteVector{std::byte{0x00}, std::byte{0xff}}}).has_value());
-    EXPECT_TRUE(reply->Wait());
-    EXPECT_EQ(reply->Status(), SCORE_DIAG_READ_OK);
-    EXPECT_EQ(reply->Count(), 1U);
-    EXPECT_EQ(reply->Bytes(), (std::vector<std::uint8_t>{0x00, 0xff}));
+    ASSERT_TRUE(
+        handler->promise
+            .SetValue(Result<ByteVector>{ByteVector{
+                std::byte{0x22}, std::byte{0x5c}, std::byte{0x0a}, std::byte{0x00}, std::byte{0xc3}, std::byte{0xa9}}})
+            .has_value());
+    ASSERT_TRUE(request.result->Wait());
+    EXPECT_EQ(request.result->status, OPENSOVD_READ_OK);
+    EXPECT_EQ(request.result->json, std::string("{\"value\":\"\\\"\\\\\\u000a\\u0000\xc3\xa9\"}"));
+    EXPECT_FALSE(handler->received_token.stop_requested());
 }
 
-TEST(ReadDidBridge, CancellationCompletesOnceAndStopsHandlerToken)
+TEST(ReadDidBridge, CancellationStopsHandler)
 {
     RecordProperty("PartiallyVerifies", "comp_req__uds_data_bridge__read_timeout");
-    RecordProperty(
-        "Description",
-        "Check that cancelling a pending read completes it once as cancelled and requests the handler to stop.");
+    RecordProperty("Description", "Check that cancelling a pending read requests the handler to stop.");
     RecordProperty("TestType", "requirements-based");
     RecordProperty("DerivationTechnique", "requirements-analysis");
-
+    opensovd_registry registry;
     auto handler = std::make_shared<DeferredReader>();
-    auto reader = Register(handler);
-    auto reply = std::make_shared<Completion>();
-    auto request = StartRead(reader.get(), reply);
-    ASSERT_NE(request.get(), nullptr);
-    ASSERT_TRUE(handler->WaitForInvocation());
-    score_diag_read_cancel(request.get());
-    EXPECT_TRUE(reply->Wait());
-    EXPECT_EQ(reply->Status(), SCORE_DIAG_READ_CANCELLED);
+    ASSERT_EQ(score::opensovd::bridge::RegisterReadDataByIdentifier(&registry, Options(), handler), OPENSOVD_OK);
+    auto request = Start(registry.readers.at(0));
+    ASSERT_TRUE(handler->Wait());
+    registry.readers.at(0).cancel(registry.readers.at(0).context, request.id);
+    ASSERT_TRUE(request.result->Wait());
+    EXPECT_EQ(request.result->status, OPENSOVD_READ_CANCELLED);
     EXPECT_TRUE(handler->received_token.stop_requested());
-    EXPECT_TRUE(handler->promise.SetValue(Result<ByteVector>{ByteVector{std::byte{0x12}}}).has_value());
-    EXPECT_EQ(reply->Count(), 1U);
 }
 
-TEST(ReadDidBridge, ReadCancelledWhileQueuedIsNotDispatched)
+TEST(ReadDidBridge, NegativeResponseCodesKeepTheirMeaning)
 {
-    RecordProperty("PartiallyVerifies", "comp_req__uds_data_bridge__read_timeout");
-    RecordProperty("Description",
-                   "Check that a read cancelled while it waits for the dispatch of another read is never passed to "
-                   "the handler.");
+    RecordProperty("PartiallyVerifies", "comp_req__uds_data_bridge__nrc_errors");
+    RecordProperty("Description", "Check that out-of-range and other NRCs retain their distinct meanings.");
     RecordProperty("TestType", "requirements-based");
     RecordProperty("DerivationTechnique", "requirements-analysis");
+    for (const auto nrc : {NegativeResponseCode::RequestOutOfRange, NegativeResponseCode::SecurityAccessDenied})
+    {
+        opensovd_registry registry;
+        auto handler = std::make_shared<ImmediateReader>(nrc);
+        ASSERT_EQ(score::opensovd::bridge::RegisterReadDataByIdentifier(&registry, Options(), handler), OPENSOVD_OK);
+        auto request = Start(registry.readers.at(0));
+        ASSERT_TRUE(request.result->Wait());
+        if (nrc == NegativeResponseCode::RequestOutOfRange)
+        {
+            EXPECT_EQ(request.result->status, OPENSOVD_READ_NOT_FOUND);
+        }
+        else
+        {
+            EXPECT_EQ(request.result->status, OPENSOVD_READ_ERROR);
+            EXPECT_EQ(request.result->code, 0x33U);
+        }
+    }
+}
 
+TEST(ReadDidBridge, AdmissionIsSharedAcrossRegistrations)
+{
+    RecordProperty("PartiallyVerifies",
+                   "comp_req__uds_data_bridge__read_admission, comp_req__uds_data_bridge__non_blocking_reads");
+    RecordProperty("Description", "Check that registrations of one handler share their bounded admission.");
+    RecordProperty("TestType", "requirements-based");
+    RecordProperty("DerivationTechnique", "boundary-values");
+    opensovd_registry registry;
     auto handler = std::make_shared<GatedReader>();
-    auto reader = Register(handler);
-    auto first_reply = std::make_shared<Completion>();
-    auto queued_reply = std::make_shared<Completion>();
-    auto first = StartRead(reader.get(), first_reply);
-    ASSERT_NE(first.get(), nullptr);
-    ASSERT_TRUE(handler->WaitForInvocations(1U));
-    auto queued = StartRead(reader.get(), queued_reply);
-    ASSERT_NE(queued.get(), nullptr);
-    score_diag_read_cancel(queued.get());
-    handler->Open();
-    EXPECT_TRUE(queued_reply->Wait());
-    EXPECT_EQ(queued_reply->Status(), SCORE_DIAG_READ_CANCELLED);
-    EXPECT_TRUE(handler->promise.SetValue(Result<ByteVector>{ByteVector{std::byte{0x12}}}).has_value());
-    EXPECT_TRUE(first_reply->Wait());
-    EXPECT_EQ(first_reply->Status(), SCORE_DIAG_READ_OK);
-    EXPECT_EQ(handler->Invocations(), 1U);
-}
-
-TEST(ReadDidBridge, CompletedReadsDoNotHoldAdmissionUntilReleased)
-{
-    RecordProperty("PartiallyVerifies", "comp_req__uds_data_bridge__read_admission");
-    RecordProperty("Description",
-                   "Check that completed reads keep no admission slot, so that a ninth read starts after eight "
-                   "completed reads whose handles are still held.");
-    RecordProperty("TestType", "requirements-based");
-    RecordProperty("DerivationTechnique", "requirements-analysis");
-
-    ScoreDiagReader* raw_reader = nullptr;
-    ASSERT_EQ(score_diag_demo_reader_create(0U, 0U, &raw_reader), SCORE_DIAG_OK);
-    ReaderHandle reader{raw_reader, score_diag_reader_release};
-    ASSERT_NE(reader.get(), nullptr);
-    std::vector<Pending> replies;
-    std::vector<RequestHandle> requests;
+    ASSERT_EQ(score::opensovd::bridge::RegisterReadDataByIdentifier(&registry, Options(), handler), OPENSOVD_OK);
+    ASSERT_EQ(score::opensovd::bridge::RegisterReadDataByIdentifier(&registry, Options(), handler), OPENSOVD_OK);
+    std::vector<Started> requests;
     for (std::size_t index = 0U; index < 8U; ++index)
     {
-        replies.push_back(std::make_shared<Completion>());
-        requests.push_back(StartRead(reader.get(), replies.back()));
-        ASSERT_NE(requests.back().get(), nullptr);
-        EXPECT_TRUE(replies[index]->Wait());
-        EXPECT_EQ(replies[index]->Status(), SCORE_DIAG_READ_OK);
+        requests.push_back(Start(registry.readers.at(0)));
     }
-    replies.push_back(std::make_shared<Completion>());
-    requests.push_back(StartRead(reader.get(), replies.back()));
-    EXPECT_NE(requests.back().get(), nullptr);
-    EXPECT_TRUE(replies[8U]->Wait());
-    EXPECT_EQ(replies[8U]->Status(), SCORE_DIAG_READ_OK);
-}
-
-TEST(ReadDidBridge, RegistrationsOfOneHandlerShareAdmission)
-{
-    RecordProperty("PartiallyVerifies", "comp_req__uds_data_bridge__read_admission");
-    RecordProperty("Description",
-                   "Check that reads through every registration of one handler count against the same admission "
-                   "limit, so that a ninth read through a second registration is rejected as busy.");
-    RecordProperty("TestType", "requirements-based");
-    RecordProperty("DerivationTechnique", "requirements-analysis");
-
-    auto handler = std::make_shared<GatedReader>();
-    auto first = Register(handler);
-    auto second = Register(handler);
-    std::vector<Pending> replies;
-    std::vector<RequestHandle> requests;
-    for (std::size_t index = 0U; index < 8U; ++index)
-    {
-        replies.push_back(std::make_shared<Completion>());
-        requests.push_back(StartRead(first.get(), replies.back()));
-        ASSERT_NE(requests.back().get(), nullptr);
-    }
-    ASSERT_TRUE(handler->WaitForInvocations(1U));
-    ScoreDiagReadRequest* ninth = nullptr;
-    EXPECT_EQ(TryStartRead(second.get(), std::make_shared<Completion>(), &ninth), SCORE_DIAG_BUSY);
-    EXPECT_EQ(ninth, nullptr);
+    ASSERT_TRUE(handler->Wait());
+    auto ninth = Start(registry.readers.at(1));
+    ASSERT_TRUE(ninth.result->Wait());
+    EXPECT_EQ(ninth.result->status, OPENSOVD_READ_BUSY);
     for (auto& request : requests)
     {
-        score_diag_read_cancel(request.get());
+        registry.readers.at(0).cancel(registry.readers.at(0).context, request.id);
     }
     handler->Open();
-    for (auto& reply : replies)
+    for (auto& request : requests)
     {
-        EXPECT_TRUE(reply->Wait());
-        EXPECT_EQ(reply->Status(), SCORE_DIAG_READ_CANCELLED);
+        ASSERT_TRUE(request.result->Wait());
+        EXPECT_EQ(request.result->status, OPENSOVD_READ_CANCELLED);
     }
     EXPECT_EQ(handler->Invocations(), 1U);
 }
 
-TEST(ReadDidBridgeCAbi, AllocationFailureReturnsFailedStatusWithoutOutput)
+TEST(ReadDidBridge, CompletedReadsReleaseAdmission)
 {
-    RecordProperty("Description",
-                   "Check that the C entry points return SCORE_DIAG_FAILED, and leave their out-parameter NULL, when "
-                   "an allocation fails inside them.");
-
-    ScoreDiagReader* created = nullptr;
-    g_fail_allocations = true;
-    const auto create_status = score_diag_demo_reader_create(0U, 0U, &created);
-    g_fail_allocations = false;
-    EXPECT_EQ(create_status, SCORE_DIAG_FAILED);
-    EXPECT_EQ(created, nullptr);
-
-    ScoreDiagReader* raw_reader = nullptr;
-    ASSERT_EQ(score_diag_demo_reader_create(0U, 0U, &raw_reader), SCORE_DIAG_OK);
-    ReaderHandle reader{raw_reader, score_diag_reader_release};
-
-    ScoreDiagReader* clone = nullptr;
-    g_fail_allocations = true;
-    const auto clone_status = score_diag_reader_clone(reader.get(), &clone);
-    g_fail_allocations = false;
-    EXPECT_EQ(clone_status, SCORE_DIAG_FAILED);
-    EXPECT_EQ(clone, nullptr);
-
-    // Allocated before the failure is armed, as the bridge does not take ownership of the context when it fails.
-    auto completion = std::make_shared<Completion>();
-    auto* context = new Pending{completion};
-    ScoreDiagReadRequest* request = nullptr;
-    g_fail_allocations = true;
-    const auto start_status = score_diag_read_start(reader.get(), context, Complete, &request);
-    g_fail_allocations = false;
-    EXPECT_EQ(start_status, SCORE_DIAG_FAILED);
-    EXPECT_EQ(request, nullptr);
-    delete context;
+    RecordProperty("PartiallyVerifies", "comp_req__uds_data_bridge__read_admission");
+    RecordProperty("Description", "Check that completed reads release their handler admission slots.");
+    RecordProperty("TestType", "requirements-based");
+    RecordProperty("DerivationTechnique", "boundary-values");
+    opensovd_registry registry;
+    ASSERT_EQ(score_diag_register_demo(&registry, 0U), OPENSOVD_OK);
+    for (std::size_t index = 0U; index < 9U; ++index)
+    {
+        auto request = Start(registry.readers.at(0));
+        ASSERT_TRUE(request.result->Wait());
+        EXPECT_EQ(request.result->status, OPENSOVD_READ_OK);
+    }
 }
 
-TEST(ReadDidBridgeCAbi, FailedReadStartDoesNotHoldAdmission)
+TEST(ReadDidBridge, ConfiguredAdmissionAppliesToAllRegistrations)
 {
-    RecordProperty("Description",
-                   "Check that a read whose start fails on an allocation releases its admission slot, so that eight "
-                   "reads are still admitted afterwards.");
-
+    RecordProperty("PartiallyVerifies", "comp_req__uds_data_bridge__read_admission");
+    RecordProperty("Description", "Check that a configured limit is enforced across registrations of one handler.");
+    RecordProperty("TestType", "requirements-based");
+    RecordProperty("DerivationTechnique", "boundary-values");
+    opensovd_registry registry;
     auto handler = std::make_shared<GatedReader>();
-    auto reader = Register(handler);
-    auto failed = std::make_shared<Completion>();
-    auto* context = new Pending{failed};
-    ScoreDiagReadRequest* request = nullptr;
-    g_fail_allocations = true;
-    const auto status = score_diag_read_start(reader.get(), context, Complete, &request);
-    g_fail_allocations = false;
-    EXPECT_EQ(status, SCORE_DIAG_FAILED);
-    delete context;
-
-    std::vector<Pending> replies;
-    std::vector<RequestHandle> requests;
-    for (std::size_t index = 0U; index < 8U; ++index)
-    {
-        replies.push_back(std::make_shared<Completion>());
-        requests.push_back(StartRead(reader.get(), replies.back()));
-        ASSERT_NE(requests.back().get(), nullptr);
-    }
-    ASSERT_TRUE(handler->WaitForInvocations(1U));
-    for (auto& admitted : requests)
-    {
-        score_diag_read_cancel(admitted.get());
-    }
+    auto options = Options();
+    options.max_pending = 1U;
+    ASSERT_EQ(score::opensovd::bridge::RegisterReadDataByIdentifier(&registry, options, handler), OPENSOVD_OK);
+    ASSERT_EQ(score::opensovd::bridge::RegisterReadDataByIdentifier(&registry, options, handler), OPENSOVD_OK);
+    auto first = Start(registry.readers.at(0));
+    ASSERT_TRUE(handler->Wait());
+    auto second = Start(registry.readers.at(1));
+    ASSERT_TRUE(second.result->Wait());
+    EXPECT_EQ(second.result->status, OPENSOVD_READ_BUSY);
+    options.max_pending = 2U;
+    EXPECT_EQ(score::opensovd::bridge::RegisterReadDataByIdentifier(&registry, options, handler),
+              OPENSOVD_INVALID_ARGUMENT);
+    registry.readers.at(0).cancel(registry.readers.at(0).context, first.id);
     handler->Open();
-    for (auto& reply : replies)
+    ASSERT_TRUE(first.result->Wait());
+    EXPECT_EQ(first.result->status, OPENSOVD_READ_CANCELLED);
+}
+
+TEST(ReadDidBridge, HandlerExceptionFailsTheRead)
+{
+    RecordProperty("PartiallyVerifies",
+                   "comp_req__uds_data_bridge__read_handlers, comp_req__uds_data_bridge__read_admission");
+    RecordProperty("Description", "Check that handler exceptions fail reads without retaining admission slots.");
+    RecordProperty("TestType", "fault-injection");
+    RecordProperty("DerivationTechnique", "error-guessing");
+    opensovd_registry registry;
+    auto handler = std::make_shared<ThrowingReader>();
+    ASSERT_EQ(score::opensovd::bridge::RegisterReadDataByIdentifier(&registry, Options(), handler), OPENSOVD_OK);
+    for (std::size_t index = 0U; index < 9U; ++index)
     {
-        EXPECT_TRUE(reply->Wait());
-        EXPECT_EQ(reply->Status(), SCORE_DIAG_READ_CANCELLED);
+        auto request = Start(registry.readers.at(0));
+        ASSERT_TRUE(request.result->Wait());
+        EXPECT_EQ(request.result->status, OPENSOVD_READ_FAILED);
     }
-    EXPECT_EQ(failed->Count(), 0U);
+}
+
+TEST(ReadDidBridge, RejectsInvalidRegistration)
+{
+    RecordProperty("PartiallyVerifies", "comp_req__uds_data_bridge__read_handlers");
+    RecordProperty("Description", "Check that registration rejects a null registry or handler.");
+    RecordProperty("TestType", "interface-test");
+    RecordProperty("DerivationTechnique", "boundary-values");
+    opensovd_registry registry;
+    auto handler = std::make_shared<DeferredReader>();
+    EXPECT_EQ(score::opensovd::bridge::RegisterReadDataByIdentifier(nullptr, Options(), handler),
+              OPENSOVD_INVALID_ARGUMENT);
+    EXPECT_EQ(score::opensovd::bridge::RegisterReadDataByIdentifier(&registry, Options(), {}),
+              OPENSOVD_INVALID_ARGUMENT);
 }
 }  // namespace

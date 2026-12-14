@@ -17,11 +17,6 @@ use tower::util::MapRequestLayer;
 use tracing_subscriber::EnvFilter;
 
 const DEFAULT_URL: &str = "http://127.0.0.1:7690/sovd/v1";
-// The placeholder authentication of the gateway accepts any non-empty credentials. The secret is the
-// one that the default security plugin of the CDA accepts with its `auth` feature.
-// `SOVD_CLIENT_ID` and `SOVD_CLIENT_SECRET` override them.
-const CLIENT_ID: &str = "sovd-example-client";
-const CLIENT_SECRET: &str = "secret";
 
 fn connect(url: &str, token: Option<&str>) -> Result<Client, Box<dyn std::error::Error>> {
     let authorization = token
@@ -84,12 +79,6 @@ fn is_unsupported_collection(error: &opensovd_client::Error) -> bool {
     matches!(error, opensovd_client::Error::ApiError { status, .. } if status.as_u16() == 404)
 }
 
-/// Gets the bearer token of the client from `authorize` of the gateway at `url`.
-async fn fetch_token(url: &str, client_id: &str, client_secret: &str) -> Result<String, Box<dyn std::error::Error>> {
-    let response = connect(url, None)?.authorize(client_id, client_secret).await?;
-    Ok(response.access_token)
-}
-
 async fn run(client: &Client) -> Result<(), opensovd_client::Error> {
     let components = client.list_components().send().await?;
     for component in &components.items {
@@ -131,7 +120,11 @@ mod tests {
     use super::*;
     use opensovd_core::Component;
     use opensovd_server::{Server, Topology};
+    use score_authorization::fetch_token;
     use tokio::net::TcpListener;
+
+    const CLIENT_ID: &str = "FAKE-CLIENT-FOR-TESTING";
+    const CLIENT_SECRET: &str = "FAKE-SECRET-FOR-TESTING";
 
     #[tokio::test(flavor = "current_thread")]
     async fn discovery_continues_without_component_data() {
@@ -339,18 +332,25 @@ mod tests {
         assert!(fetch_token(&url, CLIENT_ID, CLIENT_SECRET).await.is_err());
         let _ = server.await;
     }
+
+    #[tokio::test(flavor = "current_thread")]
+    async fn credentials_are_not_sent_to_remote_http_hosts() {
+        assert!(fetch_token("http://example.invalid/sovd/v1", CLIENT_ID, CLIENT_SECRET)
+            .await
+            .is_err());
+    }
 }
 
 #[tokio::main(flavor = "current_thread")]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     init_tracing();
     let (command, url) = parse_args(std::env::args().skip(1), std::env::var("SOVD_BASE_URL").ok());
-    // The client's bearer credential: a JWT with `sub` and `exp` claims. The gateway has no token
-    // setting; it checks the token's shape (placeholder) or verifies it against its JWKS.
-    let client_id = std::env::var("SOVD_CLIENT_ID").unwrap_or_else(|_| CLIENT_ID.to_owned());
-    let client_secret = std::env::var("SOVD_CLIENT_SECRET").unwrap_or_else(|_| CLIENT_SECRET.to_owned());
-    let token = fetch_token(&url, &client_id, &client_secret).await?;
-    let client = connect(&url, Some(&token))?;
+    let token = match (std::env::var("SOVD_CLIENT_ID"), std::env::var("SOVD_CLIENT_SECRET")) {
+        (Ok(id), Ok(secret)) => Some(score_authorization::fetch_token(&url, &id, &secret).await?),
+        (Err(std::env::VarError::NotPresent), Err(std::env::VarError::NotPresent)) => None,
+        _ => return Err("set both SOVD_CLIENT_ID and SOVD_CLIENT_SECRET".into()),
+    };
+    let client = connect(&url, token.as_deref())?;
     match command {
         Command::Discover => run(&client).await?,
         Command::ListApps => {

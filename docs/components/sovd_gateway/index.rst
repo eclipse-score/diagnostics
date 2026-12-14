@@ -32,6 +32,13 @@ SOVD Gateway
 Abstract
 ========
 
+.. warning::
+
+   This draft pins the Core data reader binding without the ``feat/score-integration`` gateway.
+   Its loopback-only demonstration host does not implement the gateway's forwarding,
+   authentication, TLS, CORS, mDNS or configurable listener. The requirements below describe the
+   intended gateway, not functionality provided by this draft.
+
 The S-CORE SOVD gateway (``//score/opensovd-core:opensovd-gateway``) is the single SOVD entry point of a
 system. It is built on Eclipse OpenSOVD Core: it hosts the entities of the S-CORE platform itself and forwards
 everything else to an upstream SOVD server, such as the :doc:`classic diagnostic adapter <../cda/index>`

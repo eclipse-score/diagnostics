@@ -143,12 +143,6 @@ async fn start_gateway(binary: &Path, upstream: &str) -> Option<(ChildGuard, Cli
     // authorize needs no token, so it tells when the gateway is up. The token it issues is the one
     // the gateway forwards to the CDA, which reads its `sub` and `exp`.
     let url = format!("http://{address}/sovd/v1");
-    let anonymous = Client::builder()
-        .base_uri(&url)
-        .expect("gateway URL")
-        .timeout(Duration::from_secs(5))
-        .build()
-        .expect("anonymous gateway client");
     let mut last_error = None;
     let mut issued = None;
     for _ in 0..120 {
@@ -156,9 +150,9 @@ async fn start_gateway(binary: &Path, upstream: &str) -> Option<(ChildGuard, Cli
             eprintln!("gateway exited during startup: {status}");
             return None;
         }
-        match anonymous.authorize("integration-test", "unchecked").await {
-            Ok(response) => {
-                issued = Some(response);
+        match score_authorization::fetch_token(&url, "FAKE-CLIENT-FOR-TESTING", "FAKE-SECRET-FOR-TESTING").await {
+            Ok(token) => {
+                issued = Some(token);
                 break;
             }
             Err(error) => last_error = Some(error.to_string()),
@@ -166,8 +160,7 @@ async fn start_gateway(binary: &Path, upstream: &str) -> Option<(ChildGuard, Cli
         tokio::time::sleep(Duration::from_millis(250)).await;
     }
     let issued = issued.unwrap_or_else(|| panic!("gateway did not become reachable: {last_error:?}"));
-    assert_eq!(issued.token_type, "Bearer", "{issued:?}");
-    let token = issued.access_token;
+    let token = issued;
     let value = http::HeaderValue::from_str(&format!("Bearer {token}")).expect("token header");
     let client = Client::builder()
         .base_uri(&url)

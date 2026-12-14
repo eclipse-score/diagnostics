@@ -14,18 +14,13 @@
 #include "score/mw/diag/uds/negative_response_code.h"
 
 #include <atomic>
-#include <chrono>
+#include <iterator>
 #include <map>
 #include <mutex>
 #include <optional>
-#include <string_view>
+#include <string>
 #include <thread>
 #include <utility>
-
-static_assert(sizeof(ScoreDiagReadStatus) == 1U, "Rust declares ReadStatus as repr(u8)");
-static_assert(SCORE_DIAG_READ_OK == 0 && SCORE_DIAG_READ_NRC == 1 && SCORE_DIAG_READ_CANCELLED == 2 &&
-                  SCORE_DIAG_READ_FAILED == 3 && SCORE_DIAG_READ_BUSY == 4,
-              "status values must match ReadStatus in read_did.rs");
 
 namespace
 {
@@ -40,17 +35,15 @@ struct HandlerState
 {
     std::shared_ptr<ReadDataByIdentifier> handler;
     std::mutex dispatch_mutex;
-    std::atomic<std::size_t> active_requests{0U};
+    std::atomic<std::size_t> active{0U};
+    std::size_t limit{8U};
 };
 
-// Owns one admission slot already reserved with fetch_add. It is released exactly once, before the
-// completion callback runs, so completed requests do not keep their slot until the caller releases
-// the request handle.
 class Admission
 {
   public:
-    explicit Admission(std::shared_ptr<HandlerState> owner) : owner_{std::move(owner)} {}
-    Admission(Admission&& other) noexcept : owner_{std::move(other.owner_)} {}
+    explicit Admission(std::shared_ptr<HandlerState> state) : state_{std::move(state)} {}
+    Admission(Admission&& other) noexcept : state_{std::move(other.state_)} {}
     Admission(const Admission&) = delete;
     Admission& operator=(const Admission&) = delete;
     Admission& operator=(Admission&&) = delete;
@@ -58,356 +51,257 @@ class Admission
     {
         Release();
     }
-
     void Release()
     {
-        if (owner_)
+        if (state_)
         {
-            score::cpp::ignore = owner_->active_requests.fetch_sub(1U);
-            owner_.reset();
+            score::cpp::ignore = state_->active.fetch_sub(1U);
+            state_.reset();
         }
     }
 
   private:
-    std::shared_ptr<HandlerState> owner_;
+    std::shared_ptr<HandlerState> state_;
 };
 
-struct RequestState
+struct Pending
 {
-    std::shared_ptr<HandlerState> owner;
-    score::cpp::stop_source stop_source;
-    void* context;
-    ScoreDiagReadCompletion completion;
+    score::cpp::stop_source stop;
 };
 
-enum class BridgeErrc : score::result::ErrorCode
+// # req-Id: comp_req__uds_data_bridge__utf8_data
+std::string JsonValue(const ByteVector& bytes)
 {
-    kInvalidArgument = 1,
-    kBusy = 2,
-};
+    constexpr char hex[] = "0123456789abcdef";
+    std::string json = "{\"value\":\"";
+    for (const auto byte : bytes)
+    {
+        const auto ch = std::to_integer<unsigned char>(byte);
+        if (ch == '"' || ch == '\\')
+        {
+            json.push_back('\\');
+            json.push_back(static_cast<char>(ch));
+        }
+        else if (ch < 0x20U)
+        {
+            json += "\\u00";
+            json.push_back(hex[ch >> 4U]);
+            json.push_back(hex[ch & 0x0fU]);
+        }
+        else
+        {
+            json.push_back(static_cast<char>(ch));
+        }
+    }
+    json += "\"}";
+    return json;
+}
 
-class BridgeErrorDomain final : public score::result::ErrorDomain
+class DidReader final : public ::opensovd::DataReader, public std::enable_shared_from_this<DidReader>
 {
   public:
-    std::string_view MessageFor(const score::result::ErrorCode& code) const noexcept override
+    explicit DidReader(std::shared_ptr<HandlerState> handler) : handler_{std::move(handler)} {}
+
+    // # req-Id: comp_req__uds_data_bridge__read_admission, comp_req__uds_data_bridge__non_blocking_reads
+    void Read(::opensovd::ReadRequest request) override
     {
-        switch (static_cast<BridgeErrc>(code))
+        if (handler_->active.fetch_add(1U) >= handler_->limit)
         {
-            case BridgeErrc::kInvalidArgument:
-                return "invalid argument";
-            case BridgeErrc::kBusy:
-                return "reader busy";
+            score::cpp::ignore = handler_->active.fetch_sub(1U);
+            request.Fail(::opensovd::ReadStatus::kBusy);
+            return;
         }
-        return "undefined bridge error";
+        Admission admission{handler_};
+        const auto id = request.Id();
+        try
+        {
+            auto pending = std::make_shared<Pending>();
+            {
+                std::lock_guard<std::mutex> guard{mutex_};
+                requests_.emplace(id, pending);
+            }
+            auto self = shared_from_this();
+            std::thread([self, pending, id, request = std::move(request), admission = std::move(admission)]() mutable {
+                self->CompleteRead(id, pending, std::move(request), admission);
+            }).detach();
+        }
+        // This callback is entered through Core's C ABI; allocation and thread failures must not escape it.
+        catch (...)
+        {
+            Erase(id);
+            request.Fail(::opensovd::ReadStatus::kFailed);
+        }
     }
-};
 
-const score::result::ErrorDomain& GetBridgeErrorDomain() noexcept
-{
-    static constexpr BridgeErrorDomain bridge_error_domain{};
-    return bridge_error_domain;
-}
-
-score::result::Error MakeBridgeError(const BridgeErrc code) noexcept
-{
-    return score::result::Error{static_cast<score::result::ErrorCode>(code), GetBridgeErrorDomain(), ""};
-}
-
-ScoreDiagStatus ToStatus(const score::result::Error& error) noexcept
-{
-    switch (static_cast<BridgeErrc>(*error))
+    // # req-Id: comp_req__uds_data_bridge__read_timeout
+    void Cancel(const void* id) noexcept override
     {
-        case BridgeErrc::kInvalidArgument:
-            return SCORE_DIAG_INVALID_ARGUMENT;
-        case BridgeErrc::kBusy:
-            return SCORE_DIAG_BUSY;
+        std::shared_ptr<Pending> pending;
+        {
+            std::lock_guard<std::mutex> guard{mutex_};
+            const auto entry = requests_.find(id);
+            if (entry != requests_.end())
+            {
+                pending = entry->second;
+            }
+        }
+        if (pending)
+        {
+            score::cpp::ignore = pending->stop.request_stop();
+        }
     }
-    return SCORE_DIAG_FAILED;
-}
+
+  private:
+    void Erase(const void* id)
+    {
+        std::lock_guard<std::mutex> guard{mutex_};
+        requests_.erase(id);
+    }
+
+    // # req-Id: comp_req__uds_data_bridge__read_handlers, comp_req__uds_data_bridge__nrc_errors
+    void CompleteRead(const void* id,
+                      const std::shared_ptr<Pending>& pending,
+                      ::opensovd::ReadRequest request,
+                      Admission& admission)
+    {
+        auto status = ::opensovd::ReadStatus::kFailed;
+        std::uint32_t code = 0U;
+        std::optional<std::string> value;
+        try
+        {
+            std::optional<Future<Result<ByteVector>>> future;
+            {
+                std::lock_guard<std::mutex> guard{handler_->dispatch_mutex};
+                if (!pending->stop.stop_requested())
+                {
+                    future.emplace(handler_->handler->Read(MetaData{}, pending->stop.get_token()));
+                }
+            }
+            if (!future.has_value())
+            {
+                status = ::opensovd::ReadStatus::kCancelled;
+            }
+            else
+            {
+                auto result = future->Get(pending->stop.get_token());
+                if (pending->stop.stop_requested())
+                {
+                    status = ::opensovd::ReadStatus::kCancelled;
+                }
+                else if (result.has_value() && result.value().has_value())
+                {
+                    value = JsonValue(result.value().value());
+                    status = ::opensovd::ReadStatus::kOk;
+                }
+                else if (result.has_value())
+                {
+                    const auto nrc = score::mw::diag::uds::ToNegativeResponseCode(result.value().error());
+                    if (nrc.has_value())
+                    {
+                        code = static_cast<std::uint8_t>(nrc.value());
+                        status = nrc.value() == NegativeResponseCode::RequestOutOfRange
+                                     ? ::opensovd::ReadStatus::kNotFound
+                                     : ::opensovd::ReadStatus::kError;
+                    }
+                }
+            }
+        }
+        // The detached worker is the last exception boundary for handler code.
+        catch (...)
+        {
+            status = ::opensovd::ReadStatus::kFailed;
+        }
+        Erase(id);
+        admission.Release();
+        if (status == ::opensovd::ReadStatus::kOk)
+        {
+            request.Complete(*value);
+        }
+        else
+        {
+            request.Fail(status, code);
+        }
+    }
+
+    std::shared_ptr<HandlerState> handler_;
+    std::mutex mutex_;
+    std::map<const void*, std::shared_ptr<Pending>> requests_;
+};
 
 class DemoReader final : public ReadDataByIdentifier
 {
   public:
-    DemoReader(std::uint32_t delay_ms, std::uint8_t nrc) : delay_ms_{delay_ms}, nrc_{nrc} {}
+    explicit DemoReader(std::uint8_t nrc) : nrc_{nrc} {}
 
-    Future<Result<ByteVector>> Read(const MetaData& meta_data, score::cpp::stop_token stop_token) override
+    Future<Result<ByteVector>> Read(const MetaData&, score::cpp::stop_token) override
     {
-        if (meta_data.session != score::mw::diag::uds::DiagnosticSession::Default ||
-            meta_data.security_level.has_value())
+        if (nrc_ != 0U)
         {
             return score::mw::diag::WrapAsFuture(
-                Result<ByteVector>{score::MakeUnexpected(NegativeResponseCode::SecurityAccessDenied)});
+                Result<ByteVector>{score::MakeUnexpected(static_cast<NegativeResponseCode>(nrc_))});
         }
-        score::mw::diag::Promise<Result<ByteVector>> promise;
-        auto future = promise.GetInterruptibleFuture().value();
-        const auto delay_ms = delay_ms_;
-        const auto nrc = nrc_;
-        std::thread([promise = std::move(promise), delay_ms, nrc, stop_token]() mutable {
-            std::this_thread::sleep_for(std::chrono::milliseconds{delay_ms});
-            if (stop_token.stop_requested())
-            {
-                return;
-            }
-            if (nrc != 0U)
-            {
-                score::cpp::ignore =
-                    promise.SetValue(Result<ByteVector>{score::MakeUnexpected(static_cast<NegativeResponseCode>(nrc))});
-            }
-            else
-            {
-                score::cpp::ignore = promise.SetValue(Result<ByteVector>{
-                    ByteVector{std::byte{0x31}, std::byte{0x2e}, std::byte{0x30}, std::byte{0x2e}, std::byte{0x30}}});
-            }
-        }).detach();
-        return future;
+        return score::mw::diag::WrapAsFuture(Result<ByteVector>{
+            ByteVector{std::byte{0x31}, std::byte{0x2e}, std::byte{0x30}, std::byte{0x2e}, std::byte{0x30}}});
     }
 
   private:
-    std::uint32_t delay_ms_;
     std::uint8_t nrc_;
 };
-
-void Complete(RequestState& state,
-              Admission& admission,
-              std::uint8_t status,
-              std::uint8_t nrc,
-              const std::uint8_t* data,
-              std::size_t size)
-{
-    admission.Release();
-    state.completion(state.context, status, nrc, data, size);
-}
-
-// # req-Id: comp_req__uds_data_bridge__read_handlers, comp_req__uds_data_bridge__nrc_errors
-void CompleteRead(const std::shared_ptr<RequestState>& state, Admission& admission)
-{
-    try
-    {
-        std::optional<Future<Result<ByteVector>>> future;
-        {
-            std::lock_guard<std::mutex> guard{state->owner->dispatch_mutex};
-            if (!state->stop_source.stop_requested())
-            {
-                future.emplace(state->owner->handler->Read(MetaData{}, state->stop_source.get_token()));
-            }
-        }
-        if (!future.has_value())
-        {
-            Complete(*state, admission, SCORE_DIAG_READ_CANCELLED, 0U, nullptr, 0U);
-            return;
-        }
-        auto completion = future->Get(state->stop_source.get_token());
-        if (state->stop_source.stop_requested())
-        {
-            Complete(*state, admission, SCORE_DIAG_READ_CANCELLED, 0U, nullptr, 0U);
-        }
-        else if (!completion.has_value())
-        {
-            Complete(*state, admission, SCORE_DIAG_READ_FAILED, 0U, nullptr, 0U);
-        }
-        else if (!completion.value().has_value())
-        {
-            const auto nrc = score::mw::diag::uds::ToNegativeResponseCode(completion.value().error());
-            if (nrc.has_value())
-            {
-                Complete(*state, admission, SCORE_DIAG_READ_NRC, static_cast<std::uint8_t>(nrc.value()), nullptr, 0U);
-            }
-            else
-            {
-                Complete(*state, admission, SCORE_DIAG_READ_FAILED, 0U, nullptr, 0U);
-            }
-        }
-        else
-        {
-            const auto& bytes = completion.value().value();
-            Complete(*state,
-                     admission,
-                     SCORE_DIAG_READ_OK,
-                     0U,
-                     reinterpret_cast<const std::uint8_t*>(bytes.data()),
-                     bytes.size());
-        }
-    }
-    // Detached worker: nothing above can catch. Handler code runs here, so a throw becomes a failed read. Nothing is
-    // logged, as the logger allocates on first use and this may be the allocation-failure path.
-    catch (...)
-    {
-        Complete(*state, admission, SCORE_DIAG_READ_FAILED, 0U, nullptr, 0U);
-    }
-}
-}  // namespace
-
-struct ScoreDiagReader
-{
-    std::shared_ptr<HandlerState> state;
-};
-
-struct ScoreDiagReadRequest
-{
-    std::shared_ptr<RequestState> state;
-};
-
-namespace
-{
-// # req-Id: comp_req__uds_data_bridge__read_admission, comp_req__uds_data_bridge__non_blocking_reads
-score::Result<ScoreDiagReadRequest*> StartRead(ScoreDiagReader& reader,
-                                               void* context,
-                                               ScoreDiagReadCompletion completion)
-{
-    if (reader.state->active_requests.fetch_add(1U) >= 8U)
-    {
-        score::cpp::ignore = reader.state->active_requests.fetch_sub(1U);
-        return score::MakeUnexpected<ScoreDiagReadRequest*>(MakeBridgeError(BridgeErrc::kBusy));
-    }
-    Admission admission{reader.state};
-    auto state = std::make_shared<RequestState>();
-    state->owner = reader.state;
-    state->context = context;
-    state->completion = completion;
-    auto request = std::make_unique<ScoreDiagReadRequest>(ScoreDiagReadRequest{state});
-    std::thread([state, admission = std::move(admission)]() mutable {
-        CompleteRead(state, admission);
-    }).detach();
-    return request.release();
-}
 }  // namespace
 
 namespace score::opensovd::bridge
 {
-score::Result<ScoreDiagReader*> RegisterReadDataByIdentifier(std::shared_ptr<ReadDataByIdentifier> handler)
+opensovd_status RegisterReadDataByIdentifier(opensovd_registry* registry,
+                                             const ::opensovd::ReaderOptions& options,
+                                             std::shared_ptr<ReadDataByIdentifier> handler)
 {
-    if (!handler)
+    if (registry == nullptr || !handler || options.max_pending == 0U)
     {
-        return score::MakeUnexpected<ScoreDiagReader*>(MakeBridgeError(BridgeErrc::kInvalidArgument));
+        return OPENSOVD_INVALID_ARGUMENT;
     }
     static std::mutex registry_mutex;
-    static std::map<ReadDataByIdentifier*, std::weak_ptr<HandlerState>> registry;
-    std::lock_guard<std::mutex> guard{registry_mutex};
-    for (auto entry = registry.begin(); entry != registry.end();)
+    static std::map<ReadDataByIdentifier*, std::weak_ptr<HandlerState>> registry_states;
+    std::shared_ptr<HandlerState> state;
     {
-        if (entry->second.expired())
+        std::lock_guard<std::mutex> guard{registry_mutex};
+        for (auto it = registry_states.begin(); it != registry_states.end();)
         {
-            entry = registry.erase(entry);
+            it = it->second.expired() ? registry_states.erase(it) : std::next(it);
         }
-        else
+        auto& entry = registry_states[handler.get()];
+        state = entry.lock();
+        if (!state)
         {
-            ++entry;
+            state = std::make_shared<HandlerState>();
+            state->handler = std::move(handler);
+            state->limit = options.max_pending;
+            entry = state;
+        }
+        else if (state->limit != options.max_pending)
+        {
+            return OPENSOVD_INVALID_ARGUMENT;
         }
     }
-    auto& registered = registry[handler.get()];
-    auto state = registered.lock();
-    if (!state)
-    {
-        state = std::make_shared<HandlerState>();
-        state->handler = std::move(handler);
-        registered = state;
-    }
-    return new ScoreDiagReader{std::move(state)};
+    return ::opensovd::Register(registry, options, std::make_shared<DidReader>(std::move(state)));
 }
 }  // namespace score::opensovd::bridge
 
-// The C entry points are the boundary where exceptions from allocation or thread creation end: they
-// cannot cross the C ABI, so each one turns them into SCORE_DIAG_FAILED.
-
-extern "C" ScoreDiagStatus score_diag_demo_reader_create(std::uint32_t delay_ms,
-                                                         std::uint8_t nrc,
-                                                         ScoreDiagReader** out)
+extern "C" opensovd_status score_diag_register_demo(opensovd_registry* registry, std::uint8_t nrc) noexcept
 {
-    if (out == nullptr)
-    {
-        return SCORE_DIAG_INVALID_ARGUMENT;
-    }
-    *out = nullptr;
     try
     {
-        auto reader =
-            score::opensovd::bridge::RegisterReadDataByIdentifier(std::make_shared<DemoReader>(delay_ms, nrc));
-        if (!reader.has_value())
-        {
-            return ToStatus(reader.error());
-        }
-        *out = reader.value();
-        return SCORE_DIAG_OK;
+        ::opensovd::ReaderOptions options;
+        options.entity = "score-diagnostics";
+        options.id = "application.version";
+        options.name = "Application Version";
+        options.category = "identData";
+        options.timeout_ms = 2000U;
+        return score::opensovd::bridge::RegisterReadDataByIdentifier(
+            registry, options, std::make_shared<DemoReader>(nrc));
     }
-    // C ABI boundary: an exception cannot cross it, so it is returned as a status. Nothing is logged here, as the
-    // logger allocates on first use and this may be the allocation-failure path.
+    // Allocation failures must not cross the C ABI.
     catch (...)
     {
-        return SCORE_DIAG_FAILED;
+        return OPENSOVD_INVALID_ARGUMENT;
     }
-}
-
-extern "C" ScoreDiagStatus score_diag_reader_clone(const ScoreDiagReader* reader, ScoreDiagReader** out)
-{
-    if (out == nullptr)
-    {
-        return SCORE_DIAG_INVALID_ARGUMENT;
-    }
-    *out = nullptr;
-    if (reader == nullptr)
-    {
-        return SCORE_DIAG_INVALID_ARGUMENT;
-    }
-    try
-    {
-        *out = new ScoreDiagReader{reader->state};
-        return SCORE_DIAG_OK;
-    }
-    // C ABI boundary: an exception cannot cross it, so it is returned as a status. Nothing is logged here, as the
-    // logger allocates on first use and this may be the allocation-failure path.
-    catch (...)
-    {
-        return SCORE_DIAG_FAILED;
-    }
-}
-
-extern "C" void score_diag_reader_release(ScoreDiagReader* reader)
-{
-    delete reader;
-}
-
-extern "C" ScoreDiagStatus score_diag_read_start(ScoreDiagReader* reader,
-                                                 void* context,
-                                                 ScoreDiagReadCompletion completion,
-                                                 ScoreDiagReadRequest** out)
-{
-    if (out == nullptr)
-    {
-        return SCORE_DIAG_INVALID_ARGUMENT;
-    }
-    *out = nullptr;
-    if (reader == nullptr || completion == nullptr)
-    {
-        return SCORE_DIAG_INVALID_ARGUMENT;
-    }
-    try
-    {
-        auto request = StartRead(*reader, context, completion);
-        if (!request.has_value())
-        {
-            return ToStatus(request.error());
-        }
-        *out = request.value();
-        return SCORE_DIAG_OK;
-    }
-    // C ABI boundary: an exception cannot cross it, so it is returned as a status. Nothing is logged here, as the
-    // logger allocates on first use and this may be the allocation-failure path.
-    catch (...)
-    {
-        return SCORE_DIAG_FAILED;
-    }
-}
-
-extern "C" void score_diag_read_cancel(ScoreDiagReadRequest* request)
-{
-    if (request == nullptr)
-    {
-        return;
-    }
-    score::cpp::ignore = request->state->stop_source.request_stop();
-}
-
-extern "C" void score_diag_read_release(ScoreDiagReadRequest* request)
-{
-    delete request;
 }

@@ -12,7 +12,23 @@
 # *******************************************************************************
 
 load("@rules_pkg//pkg:mappings.bzl", "pkg_attributes", "pkg_files", "strip_prefix")
-load("@rules_rust//rust:defs.bzl", "rust_binary", "rust_test")
+load("@rules_rust//rust:defs.bzl", "rust_binary", "rust_library", "rust_test")
+
+rust_library(
+    name = "authorization",
+    srcs = ["src/authorize.rs"],
+    crate_name = "score_authorization",
+    edition = "2021",
+    visibility = ["//score/opensovd-cda:__pkg__"],
+    deps = [
+        "@opensovd_core//:bytes",
+        "@opensovd_core//:http",
+        "@opensovd_core//:http-body-util",
+        "@opensovd_core//:hyper-util",
+        "@opensovd_core//:serde_json",
+        "@opensovd_core//:tokio",
+    ],
+)
 
 rust_binary(
     name = "sovd-client",
@@ -20,6 +36,7 @@ rust_binary(
     edition = "2021",
     visibility = ["//score/opensovd-cda:__pkg__"],
     deps = [
+        ":authorization",
         "@opensovd_core//:http",
         "@opensovd_core//:opensovd-client",
         "@opensovd_core//:tokio",
