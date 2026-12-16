@@ -122,29 +122,31 @@ jobs:
           echo "One or more required jobs failed or were cancelled."
           exit 1
 
+  # Required check "License check mergeable".
   license-check:
-    uses: eclipse-score/cicd-workflows/.github/workflows/license-check.yml@ace627933d0924894a3d066254f25d099732612e # license-check/v0.0.0
-    permissions:
-      pull-requests: write
-      issues: write
-    with:
-      repo-url: "${{ github.server_url }}/${{ github.repository }}"
-      bazel-target: "run --lockfile_mode=error //:license-check"
-    secrets:
-      dash-api-token: ${{ secrets.ECLIPSE_GITLAB_API_TOKEN }}
-
-  # Required check "License check mergeable": fails if the license check did not succeed.
-  license_can_merge:
     name: License check mergeable
-    if: always()
-    needs:
-      - license-check
-    permissions: {}
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
     steps:
-      - name: Fail if the license check did not succeed
-        if: needs.license-check.result != 'success' && github.event_name != 'push'
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: Setup Bazel Cache
+        uses: eclipse-score/cicd-actions/setup-bazel-cache@e2a2a587a759b681632040ec1e1294015a0405f5
+        with:
+          disk-cache-key: ${{ github.workflow }}-${{ github.job }}
+
+      - name: Run License Check
+        env:
+          DASH_API_TOKEN: ${{ secrets.ECLIPSE_GITLAB_API_TOKEN }}
         run: |
-          echo "The license check did not succeed. Pull requests from forks are not checked."
-          exit 1
+          set -euo pipefail
+
+          token_args=()
+          if [[ -n "${DASH_API_TOKEN}" ]]; then
+            token_args=(-review -token "${DASH_API_TOKEN}")
+          fi
+
+          bazel run --lockfile_mode=error //:license-check -- \
+            -project automotive.score \
+            -repo "${{ github.server_url }}/${{ github.repository }}" \
+            "${token_args[@]}"
