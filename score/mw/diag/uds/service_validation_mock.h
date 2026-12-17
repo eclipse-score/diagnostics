@@ -21,20 +21,20 @@
 namespace score::mw::diag::uds::test
 {
 
-class AsyncServiceValidationMock : public AsyncServiceValidation
+class ServiceValidationMock : public ServiceValidation
 {
   public:
     MOCK_METHOD((Future<score::Result<void>>),
-                ValidateIncomingRequestAsynchronously,
+                ValidateIncomingRequest,
                 (ByteView, const MetaData&, score::cpp::stop_token),
                 (override));
     MOCK_METHOD((Future<score::Result<void>>),
-                ConfirmCompletedRequestAsynchronously,
+                ConfirmCompletedRequest,
                 (RequestCompletionStatus, const MetaData&, score::cpp::stop_token),
                 (override));
 };
 
-class ServiceValidationMock : public ServiceValidation
+class SimpleServiceValidationMock : public SimpleServiceValidation
 {
   public:
     MOCK_METHOD((score::Result<void>), ValidateIncomingRequest, (ByteView, const MetaData&), (override));

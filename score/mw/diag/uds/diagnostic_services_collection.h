@@ -19,7 +19,6 @@
 
 #include "score/mw/diag/uds/diagnostic_service.h"
 
-#include <functional>
 #include <string_view>
 
 namespace score::mw::diag::uds
@@ -34,10 +33,9 @@ class DiagnosticServicesCollection
 
     /// Finds an offered service using the identifier supplied during registration.
     /// @param specifier Identifier supplied to the builder.
-    /// @return A reference to the owned service, or an error if no service matches.
-    ///         The reference is valid only while this collection remains alive.
-    [[nodiscard]] virtual score::Result<std::reference_wrapper<DiagnosticService>> GetServiceBySpecifier(
-        std::string_view specifier) const = 0;
+    /// @return A pointer to the owned service, or an error if no service matches.
+    ///         The pointer is valid only while this collection remains alive.
+    [[nodiscard]] virtual score::Result<DiagnosticService*> GetServiceBySpecifier(std::string_view specifier) const = 0;
 };
 
 }  // namespace score::mw::diag::uds

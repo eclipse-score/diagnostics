@@ -40,7 +40,7 @@ class AmbiguousService : public GenericService, public RoutineControl
 {
 };
 
-class AmbiguousValidator : public GenericService, public AsyncServiceValidation
+class AmbiguousValidator : public GenericService, public ServiceValidation
 {
 };
 
@@ -73,8 +73,8 @@ static_assert(!CanRegister<AmbiguousValidator>::value);
 static_assert(!CanRegister<AmbiguousCombinedService>::value);
 static_assert(CanRegister<GenericDataIdentifierMock>::value);
 static_assert(CanRegister<SimpleGenericDataIdentifierMock>::value);
-static_assert(CanRegister<AsyncServiceValidationMock>::value);
 static_assert(CanRegister<ServiceValidationMock>::value);
+static_assert(CanRegister<SimpleServiceValidationMock>::value);
 
 using ::testing::_;
 using ::testing::NiceMock;
@@ -146,12 +146,12 @@ TEST(DiagnosticServicesCollectionBuilderTest, RegistersServiceValidator)
         .WillRepeatedly([&](std::string_view,
                             DiagnosticServicesCollectionBuilder::ServiceHolder service,
                             auto) -> DiagnosticServicesCollectionBuilder& {
-            EXPECT_TRUE(std::holds_alternative<std::unique_ptr<AsyncServiceValidation>>(service));
+            EXPECT_TRUE(std::holds_alternative<std::unique_ptr<ServiceValidation>>(service));
             return builder;
         });
 
-    builder.With<NiceMock<AsyncServiceValidationMock>>("full-validator")
-        .With<NiceMock<ServiceValidationMock>>("simple-validator");
+    builder.With<NiceMock<ServiceValidationMock>>("full-validator")
+        .With<NiceMock<SimpleServiceValidationMock>>("simple-validator");
 }
 
 TEST(DiagnosticServicesCollectionBuilderTest, ForwardsConstructorArguments)

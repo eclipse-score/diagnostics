@@ -94,7 +94,7 @@ class DiagnosticServicesCollectionBuilder
                                                           SimpleGenericDataIdentifier,
                                                           RoutineControl,
                                                           GenericService,
-                                                          AsyncServiceValidation>;
+                                                          ServiceValidation>;
 
   public:
     /// Owns a handler together with the interface used for registration.

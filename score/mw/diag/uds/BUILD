@@ -23,7 +23,7 @@ cc_library(
     name = "negative_response_code",
     srcs = ["negative_response_code.cpp"],
     hdrs = ["negative_response_code.h"],
-    visibility = ["//score:__subpackages__"],
+    visibility = ["//visibility:public"],
     deps = [
         "@score_baselibs//score/result",
     ],
@@ -33,14 +33,14 @@ cc_library(
     name = "meta_data",
     srcs = ["meta_data.cpp"],
     hdrs = ["meta_data.h"],
-    visibility = ["//score:__subpackages__"],
+    visibility = ["//visibility:public"],
 )
 
 cc_library(
     name = "generic_service",
     srcs = ["generic_service.cpp"],
     hdrs = ["generic_service.h"],
-    visibility = ["//score:__subpackages__"],
+    visibility = ["//visibility:public"],
     deps = [
         ":meta_data",
         "//score/mw/diag:byte_types",
@@ -53,7 +53,7 @@ cc_library(
     name = "read_data_by_identifier",
     srcs = ["read_data_by_identifier.cpp"],
     hdrs = ["read_data_by_identifier.h"],
-    visibility = ["//score:__subpackages__"],
+    visibility = ["//visibility:public"],
     deps = [
         ":meta_data",
         "//score/mw/diag:byte_types",
@@ -66,7 +66,7 @@ cc_library(
     name = "write_data_by_identifier",
     srcs = ["write_data_by_identifier.cpp"],
     hdrs = ["write_data_by_identifier.h"],
-    visibility = ["//score:__subpackages__"],
+    visibility = ["//visibility:public"],
     deps = [
         ":meta_data",
         "//score/mw/diag:byte_types",
@@ -79,7 +79,7 @@ cc_library(
     name = "generic_data_identifier",
     srcs = ["generic_data_identifier.cpp"],
     hdrs = ["generic_data_identifier.h"],
-    visibility = ["//score:__subpackages__"],
+    visibility = ["//visibility:public"],
     deps = [
         ":meta_data",
         ":read_data_by_identifier",
@@ -91,7 +91,7 @@ cc_library(
     name = "routine_control",
     srcs = ["routine_control.cpp"],
     hdrs = ["routine_control.h"],
-    visibility = ["//score:__subpackages__"],
+    visibility = ["//visibility:public"],
     deps = [
         ":meta_data",
         "//score/mw/diag:byte_types",
@@ -104,7 +104,7 @@ cc_library(
     name = "diagnostic_service",
     srcs = ["diagnostic_service.cpp"],
     hdrs = ["diagnostic_service.h"],
-    visibility = ["//score:__subpackages__"],
+    visibility = ["//visibility:public"],
     deps = ["@score_baselibs//score/result"],
 )
 
@@ -112,7 +112,7 @@ cc_library(
     name = "diagnostic_services_collection",
     srcs = ["diagnostic_services_collection.cpp"],
     hdrs = ["diagnostic_services_collection.h"],
-    visibility = ["//score:__subpackages__"],
+    visibility = ["//visibility:public"],
     deps = [
         ":diagnostic_service",
         "@score_baselibs//score/result",
@@ -123,7 +123,7 @@ cc_library(
     name = "service_validation",
     srcs = ["service_validation.cpp"],
     hdrs = ["service_validation.h"],
-    visibility = ["//score:__subpackages__"],
+    visibility = ["//visibility:public"],
     deps = [
         ":meta_data",
         "//score/mw/diag:byte_types",
@@ -136,7 +136,7 @@ cc_library(
     name = "diagnostic_services_collection_builder",
     srcs = ["diagnostic_services_collection_builder.cpp"],
     hdrs = ["diagnostic_services_collection_builder.h"],
-    visibility = ["//score:__subpackages__"],
+    visibility = ["//visibility:public"],
     deps = [
         ":diagnostic_services_collection",
         ":generic_data_identifier",
@@ -150,7 +150,7 @@ cc_library(
 # the full UDS interface set, or as a migration path from the old monolithic target.
 cc_library(
     name = "uds",
-    visibility = ["//score:__subpackages__"],
+    visibility = ["//visibility:public"],
     deps = [
         ":diagnostic_service",
         ":diagnostic_services_collection_builder",
