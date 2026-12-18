@@ -21,6 +21,12 @@
 
 #include <gmock/gmock.h>
 
+#include <chrono>
+#include <memory>
+#include <optional>
+#include <string_view>
+#include <variant>
+
 namespace score::mw::diag::uds::test
 {
 
@@ -34,6 +40,19 @@ class DiagnosticServicesCollectionBuilderMock : public DiagnosticServicesCollect
                 (override));
     MOCK_METHOD((score::Result<std::unique_ptr<DiagnosticServicesCollection>>), TryBuild, (), (override));
 };
+
+/// Matches a registered service which is (derived from) the given user-implemented type T.
+template <typename T>
+::testing::Matcher<DiagnosticServicesCollectionBuilder::ServiceHolder> ServiceOfType()
+{
+    return ::testing::Truly([](const DiagnosticServicesCollectionBuilder::ServiceHolder& service_holder) {
+        return std::visit(
+            [](const auto& service_instance) {
+                return dynamic_cast<const T*>(service_instance.get()) != nullptr;
+            },
+            service_holder);
+    });
+}
 
 }  // namespace score::mw::diag::uds::test
 

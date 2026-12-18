@@ -36,6 +36,13 @@ class DiagnosticService
 
     /// Withdraws the service from the backend. Has no effect if it is not offered.
     virtual void StopService() noexcept = 0;
+
+  protected:
+    constexpr DiagnosticService() noexcept = default;
+    constexpr DiagnosticService(const DiagnosticService&) noexcept = default;
+    constexpr DiagnosticService(DiagnosticService&&) noexcept = default;
+    DiagnosticService& operator=(const DiagnosticService&) & noexcept = default;
+    DiagnosticService& operator=(DiagnosticService&&) & noexcept = default;
 };
 
 }  // namespace score::mw::diag::uds

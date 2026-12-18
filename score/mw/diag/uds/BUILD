@@ -141,8 +141,25 @@ cc_library(
         ":diagnostic_services_collection",
         ":generic_data_identifier",
         ":generic_service",
+        ":read_data_by_identifier",
         ":routine_control",
         ":service_validation",
+        ":write_data_by_identifier",
+    ],
+)
+
+cc_library(
+    name = "diagnostic_services_collection_builder_impl",
+    srcs = ["diagnostic_services_collection_builder_impl.cpp"],
+    hdrs = ["diagnostic_services_collection_builder_impl.h"],
+    visibility = ["//visibility:public"],
+    deps = [
+        ":diagnostic_service",
+        ":diagnostic_services_collection",
+        ":diagnostic_services_collection_builder",
+        "//score/mw/diag:error",
+        "@score_baselibs//score/language/futurecpp",
+        "@score_baselibs//score/result",
     ],
 )
 
@@ -154,6 +171,7 @@ cc_library(
     deps = [
         ":diagnostic_service",
         ":diagnostic_services_collection_builder",
+        ":diagnostic_services_collection_builder_impl",
         ":generic_data_identifier",
         ":generic_service",
         ":read_data_by_identifier",
@@ -172,6 +190,7 @@ cc_library(
     testonly = True,
     srcs = ["mocks.cpp"],
     hdrs = [
+        "diagnostic_service_mock.h",
         "diagnostic_services_collection_builder_mock.h",
         "generic_data_identifier_mock.h",
         "generic_service_mock.h",
@@ -182,6 +201,7 @@ cc_library(
     ],
     visibility = ["//score:__subpackages__"],
     deps = [
+        ":diagnostic_service",
         ":diagnostic_services_collection_builder",
         ":generic_data_identifier",
         ":generic_service",
@@ -212,6 +232,7 @@ cc_test(
     tags = ["unit"],
     deps = [
         ":diagnostic_services_collection_builder",
+        ":diagnostic_services_collection_builder_impl",
         ":generic_data_identifier",
         ":generic_service",
         ":meta_data",
@@ -223,6 +244,7 @@ cc_test(
         ":write_data_by_identifier",
         "//score/mw/diag:byte_types",
         "//score/mw/diag:diag_result",
+        "//score/mw/diag:error",
         "//score/mw/diag:future",
         "@googletest//:gtest_main",
     ],
