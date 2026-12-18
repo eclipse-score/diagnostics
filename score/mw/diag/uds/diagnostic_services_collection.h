@@ -36,6 +36,13 @@ class DiagnosticServicesCollection
     /// @return A pointer to the owned service, or an error if no service matches.
     ///         The pointer is valid only while this collection remains alive.
     [[nodiscard]] virtual score::Result<DiagnosticService*> GetServiceBySpecifier(std::string_view specifier) const = 0;
+
+  protected:
+    constexpr DiagnosticServicesCollection() noexcept = default;
+    constexpr DiagnosticServicesCollection(const DiagnosticServicesCollection&) noexcept = default;
+    constexpr DiagnosticServicesCollection(DiagnosticServicesCollection&&) noexcept = default;
+    DiagnosticServicesCollection& operator=(const DiagnosticServicesCollection&) & noexcept = default;
+    DiagnosticServicesCollection& operator=(DiagnosticServicesCollection&&) & noexcept = default;
 };
 
 }  // namespace score::mw::diag::uds

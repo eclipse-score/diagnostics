@@ -20,15 +20,16 @@
 #include "score/mw/diag/uds/diagnostic_services_collection.h"
 #include "score/mw/diag/uds/generic_data_identifier.h"
 #include "score/mw/diag/uds/generic_service.h"
+#include "score/mw/diag/uds/read_data_by_identifier.h"
 #include "score/mw/diag/uds/routine_control.h"
 #include "score/mw/diag/uds/service_validation.h"
+#include "score/mw/diag/uds/write_data_by_identifier.h"
 
-#include <array>
 #include <chrono>
-#include <cstddef>
 #include <memory>
 #include <optional>
 #include <string_view>
+#include <tuple>
 #include <type_traits>
 #include <utility>
 #include <variant>
@@ -39,45 +40,58 @@ namespace score::mw::diag::uds
 namespace detail
 {
 
-/// Determines whether a service type has an unambiguous registration interface.
-/// A combined data identifier is registered as a whole; a type implementing
-/// unrelated read and write interfaces, or multiple service categories, is rejected.
+/// Compile-time mapping from a user-implemented service type to the interface it gets registered as.
+/// A type maps to the most derived interface of @p Interfaces it implements. Exactly one such interface
+/// must exist, e.g. a type implementing GenericDataIdentifier maps to it and not to the (base) read/write
+/// interfaces, while a type implementing both read and write interfaces without being a
+/// GenericDataIdentifier is ambiguous and therefore rejected.
 template <typename... Interfaces>
 struct ServiceInterfaces
 {
+    /// Owning, type-erased holder of a service registered through exactly one of @p Interfaces.
     using Holder = std::variant<std::unique_ptr<Interfaces>...>;
 
+    /// Whether @p Interface is the most derived of @p Interfaces implemented by @p T, i.e. @p T implements it
+    /// and does not implement any interface deriving from it.
     template <typename Interface, typename T>
     static constexpr bool IsMostDerivedMatch() noexcept
     {
-        return std::is_convertible_v<T*, Interface*> &&
-               !((!std::is_same_v<Interface, Interfaces> && std::is_convertible_v<Interfaces*, Interface*> &&
-                  std::is_convertible_v<T*, Interfaces*>) ||
-                 ...);
+        // Interface matches T if both conditions hold:
+        // 1. T implements Interface.
+        // 2. T does not implement a more specific interface. A more specific interface is another interface from the
+        //    list (called "Interfaces" below) that derives from Interface, and that T implements as well.
+        //
+        // Example: T implements GenericDataIdentifier, which derives from ReadDataByIdentifier. T matches
+        // GenericDataIdentifier only. ReadDataByIdentifier does not match, as the more specific
+        // GenericDataIdentifier is implemented by T.
+        //
+        // Note: std::is_base_of<X, X> is true. Hence the is_same check, which keeps an interface from counting as
+        // more specific than itself. Without it no interface would ever match.
+        return std::conjunction_v<
+            std::is_base_of<Interface, T>,
+            std::negation<std::disjunction<std::conjunction<std::negation<std::is_same<Interface, Interfaces>>,
+                                                            std::is_base_of<Interface, Interfaces>,
+                                                            std::is_base_of<Interfaces, T>>...>>>;
     }
 
+    /// All interfaces @p T matches as pointers (interfaces are abstract), found by concatenating one
+    /// single-element or empty tuple per interface.
+    template <typename T>
+    using Matches = decltype(std::tuple_cat(
+        std::conditional_t<IsMostDerivedMatch<Interfaces, T>(), std::tuple<Interfaces*>, std::tuple<>>{}...));
+
+    /// Whether @p T can be registered, i.e. it matches exactly one interface.
+    /// Zero matches mean @p T implements none of @p Interfaces. Several matches mean @p T implements unrelated
+    /// interfaces (e.g. read and write without being a GenericDataIdentifier) and is therefore ambiguous.
     template <typename T>
     static constexpr bool IsSupported() noexcept
     {
-        return (0U + ... + static_cast<unsigned>(IsMostDerivedMatch<Interfaces, T>())) == 1U;
+        return std::tuple_size_v<Matches<T>> == 1U;
     }
 
+    /// The interface @p T gets registered as. Only valid if IsSupported is true for @p T.
     template <typename T>
-    static constexpr std::size_t MatchIndex() noexcept
-    {
-        constexpr std::array<bool, sizeof...(Interfaces)> matches{IsMostDerivedMatch<Interfaces, T>()...};
-        for (std::size_t index = 0U; index < matches.size(); ++index)
-        {
-            if (matches[index])
-            {
-                return index;
-            }
-        }
-        return matches.size();
-    }
-
-    template <typename T>
-    using InterfaceOf = typename std::variant_alternative_t<MatchIndex<T>(), Holder>::element_type;
+    using InterfaceOf = std::remove_pointer_t<std::tuple_element_t<0U, Matches<T>>>;
 };
 
 }  // namespace detail
@@ -125,8 +139,8 @@ class DiagnosticServicesCollectionBuilder
     /// @param args Arguments forwarded to the routine's constructor.
     /// @return This builder, allowing additional registrations to be chained.
     template <typename TypeToConstruct, typename... Args>
-    std::enable_if_t<SupportedInterfaces::IsSupported<TypeToConstruct>() &&
-                         std::is_convertible_v<TypeToConstruct*, RoutineControl*>,
+    std::enable_if_t<std::conjunction_v<std::bool_constant<SupportedInterfaces::IsSupported<TypeToConstruct>()>,
+                                        std::is_base_of<RoutineControl, TypeToConstruct>>,
                      DiagnosticServicesCollectionBuilder&>
     With(const std::string_view instance_specifier,
          const std::chrono::milliseconds diag_session_timeout,
