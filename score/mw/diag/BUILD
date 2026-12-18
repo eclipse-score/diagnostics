@@ -38,6 +38,16 @@ cc_library(
 )
 
 cc_library(
+    name = "error",
+    srcs = ["error.cpp"],
+    hdrs = ["error.h"],
+    visibility = ["//visibility:public"],
+    deps = [
+        "@score_baselibs//score/result",
+    ],
+)
+
+cc_library(
     name = "future",
     srcs = ["future.cpp"],
     hdrs = ["future.h"],
@@ -50,6 +60,16 @@ cc_library(
 # ---------------------------------------------------------------------------
 # Test aggregation
 # ---------------------------------------------------------------------------
+
+cc_test(
+    name = "error_test",
+    srcs = ["error_test.cpp"],
+    tags = ["unit"],
+    deps = [
+        ":error",
+        "@googletest//:gtest_main",
+    ],
+)
 
 cc_test(
     name = "future_test",
@@ -65,6 +85,7 @@ cc_test(
 test_suite(
     name = "unit_tests",
     tests = [
+        ":error_test",
         ":future_test",
         "//score/mw/diag/dtc:unit_tests",
         "//score/mw/diag/uds:unit_tests",
