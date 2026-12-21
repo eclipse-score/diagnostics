@@ -90,6 +90,14 @@ TEST(UdsErrorTest, ErrorMessageForUnknownCodeReturnsUndefined)
     EXPECT_EQ(MakeError(static_cast<NegativeResponseCode>(0x100)).Message(), "Undefined ErrorCode!");
 }
 
+TEST(UdsErrorTest, ToNegativeResponseCodeRecognizesNrcWithUserMessage)
+{
+    const auto err = MakeError(NegativeResponseCode::GeneralReject, "detailed context");
+    const auto nrc = ToNegativeResponseCode(err);
+    ASSERT_TRUE(nrc.has_value());
+    EXPECT_EQ(nrc.value(), NegativeResponseCode::GeneralReject);
+}
+
 TEST(UdsErrorTest, ConversionRejectsMatchingCodeFromUnrelatedDomain)
 {
     class ForeignDomain final : public score::result::ErrorDomain
@@ -105,8 +113,15 @@ TEST(UdsErrorTest, ConversionRejectsMatchingCodeFromUnrelatedDomain)
     EXPECT_FALSE(ToNegativeResponseCode(foreign).has_value());
     const score::result::Error foreign_with_message{0x33, domain, "context"};
     EXPECT_FALSE(ToNegativeResponseCode(foreign_with_message).has_value());
+    const score::result::Error foreign_general_reject{0x10, domain, ""};
+    EXPECT_FALSE(ToNegativeResponseCode(foreign_general_reject).has_value());
+    const score::result::Error foreign_general_reject_with_message{0x10, domain, "detailed context"};
+    EXPECT_FALSE(ToNegativeResponseCode(foreign_general_reject_with_message).has_value());
+
     const auto uds = MakeError(NegativeResponseCode::SecurityAccessDenied, "context");
     EXPECT_EQ(ToNegativeResponseCode(uds), NegativeResponseCode::SecurityAccessDenied);
+    const auto uds_general_reject = MakeError(NegativeResponseCode::GeneralReject, "detailed context");
+    EXPECT_EQ(ToNegativeResponseCode(uds_general_reject), NegativeResponseCode::GeneralReject);
 }
 
 TEST(UdsErrorTest, ConversionPreservesManufacturerSpecificRange)
@@ -117,6 +132,8 @@ TEST(UdsErrorTest, ConversionPreservesManufacturerSpecificRange)
         EXPECT_EQ(ToNegativeResponseCode(code), nrc);
         const auto error = MakeError(nrc);
         EXPECT_EQ(ToNegativeResponseCode(error), nrc);
+        const auto error_with_message = MakeError(nrc, "manufacturer specific context");
+        EXPECT_EQ(ToNegativeResponseCode(error_with_message), nrc);
         EXPECT_EQ(error.Message(), "Vehicle manufacturer specific conditions not correct");
     }
     EXPECT_FALSE(ToNegativeResponseCode(MakeError(static_cast<NegativeResponseCode>(0xEF))).has_value());
